@@ -5,7 +5,6 @@ import {
   LogOut,
   Menu,
   Search,
-  Shield,
   ShoppingBag,
   ShoppingCart,
   Tv,
@@ -25,7 +24,6 @@ interface NavbarProps {
   cartCount: number;
   cartPopKey: number;
   onOpenCart: () => void;
-  adminBadgeCount: number;
   onShowToast: (msg: string) => void;
 }
 
@@ -37,7 +35,6 @@ export function Navbar({
   cartCount,
   cartPopKey,
   onOpenCart,
-  adminBadgeCount,
   onShowToast,
 }: NavbarProps) {
   const { user, openAuthModal, signOutUser } = useAuth();
@@ -205,31 +202,6 @@ export function Navbar({
 
             <button
               type="button"
-              onClick={() => onSelectView('admin')}
-              aria-current={activeView === 'admin' ? 'page' : undefined}
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-full px-3 h-[32px] text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                activeView === 'admin'
-                  ? 'bg-[#ffd958] text-[#030a1f]'
-                  : 'ob bg-[#030a1f99] text-[#f2f6ff] hover:bg-[#0b2a8a]'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Admin</span>
-              {adminBadgeCount > 0 && (
-                <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${
-                    activeView === 'admin'
-                      ? 'bg-[#030a1f]/15 text-[#030a1f]'
-                      : 'bg-[#1ea0ff]/25 text-[#ffd958]'
-                  }`}
-                >
-                  {adminBadgeCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={onOpenCart}
               aria-label={`Open cart, ${cartCount} items`}
               className="relative p-1 text-[#f2f6ff] hover:text-[#ffd958] transition-colors cursor-pointer"
@@ -319,27 +291,6 @@ export function Navbar({
                   </button>
                 )}
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectView('admin');
-                  setMobileMenuOpen(false);
-                }}
-                className={`text-left flex items-center justify-between py-1.5 border-t border-[#1d4ed855] pt-2.5 cursor-pointer ${
-                  activeView === 'admin' ? 'text-[#ffd958]' : 'text-[#c8d3ea] hover:text-[#ffd958]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#ffd958]" />
-                  Admin Panel
-                </span>
-                {adminBadgeCount > 0 && (
-                  <span className="rounded-full bg-[#1ea0ff]/20 px-2 py-0.5 text-xs text-[#ffd958] font-mono">
-                    {adminBadgeCount}
-                  </span>
-                )}
-              </button>
 
               {activeView !== 'admin' && (
                 <form

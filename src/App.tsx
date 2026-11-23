@@ -142,6 +142,63 @@ export default function App() {
     return () => window.removeEventListener(ADMIN_UNAUTHORIZED_EVENT, onAdminUnauthorized);
   }, []);
 
+  // Client-side marketing pixels (TikTok ttq + Meta fbq). Pixel codes are
+  // configured in the admin panel and served publicly via /api/pixels —
+  // nothing loads until the owner links a pixel, and the storefront layout
+  // never changes (invisible tracking only).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/pixels');
+        if (!res.ok) return;
+        const pixels = (await res.json()) as { tiktokPixelId?: string; metaPixelId?: string };
+        if (cancelled) return;
+        if (pixels.tiktokPixelId && !document.querySelector('script[data-pb-pixel="tiktok"]')) {
+          const loader = document.createElement('script');
+          loader.type = 'text/javascript';
+          loader.async = true;
+          loader.dataset.pbPixel = 'tiktok';
+          loader.src = `https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${encodeURIComponent(pixels.tiktokPixelId)}&lib=ttq`;
+          const w = window as unknown as { TiktokAnalyticsObject?: string; ttq?: unknown[] & { methods?: string[] } };
+          w.TiktokAnalyticsObject = 'ttq';
+          const ttq: unknown[] & { methods?: string[] } = (w.ttq as unknown[] & { methods?: string[] }) || [];
+          w.ttq = ttq;
+          ttq.methods = [];
+          ttq.push(['load', pixels.tiktokPixelId]);
+          ttq.push(['page']);
+          document.head.appendChild(loader);
+        }
+        if (pixels.metaPixelId && !document.querySelector('script[data-pb-pixel="meta"]')) {
+          const loader = document.createElement('script');
+          loader.type = 'text/javascript';
+          loader.async = true;
+          loader.dataset.pbPixel = 'meta';
+          loader.src = 'https://connect.facebook.net/en_US/fbevents.js';
+          const w = window as unknown as { fbq?: ((...args: unknown[]) => void) & { queue?: unknown[]; callMethod?: unknown; loaded?: boolean; version?: string } };
+          const fbq: ((...args: unknown[]) => void) & { queue?: unknown[] } = w.fbq || ((...args: unknown[]) => {
+            if (w.fbq && typeof w.fbq.callMethod === 'function') w.fbq.callMethod.apply(null, args);
+            else (w.fbq?.queue || []).push(args);
+          }) as never;
+          if (!w.fbq) {
+            fbq.queue = [];
+            w.fbq = fbq;
+            w.fbq.loaded = true;
+            w.fbq.version = '2.0';
+          }
+          w.fbq('init', pixels.metaPixelId);
+          w.fbq('track', 'PageView');
+          document.head.appendChild(loader);
+        }
+      } catch {
+        // pixels are optional storefront telemetry — never block the SPA
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Resolve /product/<sku> deep links once the catalog is available. The
   // preview list (first 120) arrives first; the full index hydration follows.
   useEffect(() => {
@@ -396,7 +453,6 @@ export default function App() {
   }, []);
 
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
-  const adminBadgeCount = orders.length + serviceInquiries.length;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -408,7 +464,6 @@ export default function App() {
         cartCount={cartCount}
         cartPopKey={cartPopKey}
         onOpenCart={() => setIsCartOpen(true)}
-        adminBadgeCount={adminBadgeCount}
         onShowToast={showToast}
       />
 

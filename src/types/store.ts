@@ -78,6 +78,13 @@ export interface BusinessService {
   imageUrl?: string;
 }
 
+/** Delivery outcome of one server-side conversion event (Meta CAPI / TikTok). */
+export interface InquiryDeliveryStatus {
+  status: 'sent' | 'failed' | 'skipped';
+  detail: string;
+  at: string;
+}
+
 export interface ServiceInquiry {
   id: string;
   serviceId: string;
@@ -89,6 +96,12 @@ export interface ServiceInquiry {
   notes: string;
   status: 'NEW' | 'CONTACTED' | 'QUOTED' | 'WON' | 'LOST';
   createdAt: string;
+  /** Stable numeric id used as lead_id (Meta) and event_id (TikTok) for dedup. */
+  capiLeadId?: string;
+  /** Meta Conversions API Lead delivery outcome. */
+  capi?: InquiryDeliveryStatus;
+  /** TikTok Events API 2.0 SubmitForm delivery outcome. */
+  tiktok?: InquiryDeliveryStatus;
 }
 
 export type TvChannelCategory =

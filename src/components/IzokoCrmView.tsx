@@ -8,9 +8,9 @@
  * /admin — never on the buyer storefront.
  */
 
-import { BadgeCheck, Bot, Briefcase, ExternalLink, Flame, Gamepad2, Inbox, LayoutGrid, Package, RefreshCw, Search, ShieldCheck, Tv } from 'lucide-react';
+import { BadgeCheck, Bot, Briefcase, ExternalLink, Flame, Gamepad2, Inbox, LayoutGrid, Package, RefreshCw, RotateCcw, Search, ShieldCheck, Tv } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { BusinessService, LiveTvChannel, LiveTvPlan, Product, ServiceInquiry } from '../types/store';
+import type { BusinessService, InquiryDeliveryStatus, LiveTvChannel, LiveTvPlan, Product, ServiceInquiry } from '../types/store';
 import { adminFetch } from '../lib/adminAuth';
 
 const PIPELINE: ServiceInquiry['status'][] = ['NEW', 'CONTACTED', 'QUOTED', 'WON', 'LOST'];
@@ -32,6 +32,46 @@ const STATUS_STYLE: Record<ServiceInquiry['status'], string> = {
 };
 
 const BROWSER_PAGE_SIZE = 40;
+
+const DELIVERY_BADGE: Record<InquiryDeliveryStatus['status'], string> = {
+  sent: 'bg-[#22c55e]/15 border-[#22c55e]/50 text-[#86efac]',
+  failed: 'bg-[#ef4444]/15 border-[#ef4444]/50 text-[#fca5a5]',
+  skipped: 'bg-[#ffd958]/15 border-[#ffd958]/50 text-[#ffd958]',
+};
+
+function DeliveryCell({
+  status,
+  busy,
+  onResend,
+  title,
+}: {
+  status?: InquiryDeliveryStatus;
+  busy: boolean;
+  onResend: () => void;
+  title: string;
+}) {
+  return (
+    <td className="px-3 py-2.5 whitespace-nowrap">
+      <span
+        className={`inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold border ${
+          status ? DELIVERY_BADGE[status.status] : 'bg-[#9eb2db]/10 border-[#9eb2db]/30 text-[#9eb2db]'
+        }`}
+        title={status ? `${status.status.toUpperCase()} · ${status.detail}` : 'Not reported yet — use the arrow to send'}
+      >
+        {status ? status.status.toUpperCase() : 'IDLE'}
+      </span>
+      <button
+        type="button"
+        onClick={onResend}
+        disabled={busy}
+        aria-label={title}
+        className="ml-1.5 inline-flex items-center rounded-full p-1 text-[#9eb2db] hover:text-[#ffd958] cursor-pointer disabled:opacity-50"
+      >
+        <RotateCcw className={`w-3 h-3 ${busy ? 'animate-spin' : ''}`} />
+      </button>
+    </td>
+  );
+}
 
 interface IzokoStats {
   digital: {
@@ -84,6 +124,36 @@ export function IzokoCrmView({
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [stats, setStats] = useState<IzokoStats | null>(null);
   const [statsBusy, setStatsBusy] = useState(false);
+  const [resending, setResending] = useState<{ id: string; channel: 'capi' | 'tiktok' } | null>(null);
+
+  /** Local delivery-status overrides so resend results render immediately. */
+  const [delivery, setDelivery] = useState<Record<string, { capi?: InquiryDeliveryStatus; tiktok?: InquiryDeliveryStatus }>>({});
+
+  const resendLead = async (id: string, channel: 'capi' | 'tiktok') => {
+    setResending({ id, channel });
+    try {
+      const res = await adminFetch(`/api/admin/inquiries/${encodeURIComponent(id)}/${channel}`, {
+        method: 'POST',
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        inquiry?: { capi?: InquiryDeliveryStatus; tiktok?: InquiryDeliveryStatus };
+      };
+      if (!res.ok) throw new Error(data.error || 'Resend failed.');
+      setDelivery((prev) => ({
+        ...prev,
+        [id]: {
+          capi: data.inquiry?.capi || prev[id]?.capi,
+          tiktok: data.inquiry?.tiktok || prev[id]?.tiktok,
+        },
+      }));
+    } catch {
+      /* badge keeps its previous state; the pipeline stays authoritative */
+    } finally {
+      setResending(null);
+    }
+  };
 
   const loadStats = useCallback(async () => {
     setStatsBusy(true);
@@ -246,7 +316,7 @@ export function IzokoCrmView({
           </div>
         ) : (
           <div className="edge rounded-xl mt-3 overflow-x-auto">
-            <table className="w-full text-left text-[12px] min-w-[720px]">
+            <table className="w-full text-left text-[12px] min-w-[980px]">
               <thead>
                 <tr className="border-b border-[#1d4ed855] text-[10px] uppercase tracking-wide text-[#9eb2db]">
                   <th className="px-3 py-2.5 font-bold">Received</th>
@@ -254,6 +324,8 @@ export function IzokoCrmView({
                   <th className="px-3 py-2.5 font-bold">Service</th>
                   <th className="px-3 py-2.5 font-bold">Message</th>
                   <th className="px-3 py-2.5 font-bold">Status</th>
+                  <th className="px-3 py-2.5 font-bold">Meta CAPI</th>
+                  <th className="px-3 py-2.5 font-bold">TikTok</th>
                 </tr>
               </thead>
               <tbody>
@@ -295,6 +367,18 @@ export function IzokoCrmView({
                         ))}
                       </select>
                     </td>
+                    <DeliveryCell
+                      status={delivery[i.id]?.capi || i.capi}
+                      busy={resending?.id === i.id && resending.channel === 'capi'}
+                      onResend={() => void resendLead(i.id, 'capi')}
+                      title={`Send Meta CAPI Lead event for ${i.customerName}`}
+                    />
+                    <DeliveryCell
+                      status={delivery[i.id]?.tiktok || i.tiktok}
+                      busy={resending?.id === i.id && resending.channel === 'tiktok'}
+                      onResend={() => void resendLead(i.id, 'tiktok')}
+                      title={`Send TikTok SubmitForm lead event for ${i.customerName}`}
+                    />
                   </tr>
                 ))}
               </tbody>

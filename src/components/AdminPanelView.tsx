@@ -15,6 +15,7 @@ import {
   Layers,
   LockKeyhole,
   MessageCircle,
+  Music2,
   PhoneCall,
   Plus,
   RefreshCw,
@@ -28,6 +29,7 @@ import { useEffect, useState } from 'react';
 import { MetaFacebookView } from './MetaFacebookView';
 import { MetaInstagramView } from './MetaInstagramView';
 import { MetaWhatsappView } from './MetaWhatsappView';
+import { TiktokView } from './TiktokView';
 import { fetchMetaOverview, type MetaOverviewResponse } from '../lib/metaApi';
 import type {
   BusinessService,
@@ -61,7 +63,8 @@ export type AdminTab =
   | 'diagnostics'
   | 'meta-facebook'
   | 'meta-instagram'
-  | 'meta-whatsapp';
+  | 'meta-whatsapp'
+  | 'tiktok';
 type SectionManagerTab = 'section1' | 'section2' | 'section3-channels' | 'section3-plans';
 
 interface AdminPanelViewProps {
@@ -442,6 +445,7 @@ export function AdminPanelView({
         { id: 'meta-facebook', label: 'Facebook', icon: Facebook },
         { id: 'meta-instagram', label: 'Instagram', icon: Instagram },
         { id: 'meta-whatsapp', label: 'WhatsApp', icon: MessageCircle },
+        { id: 'tiktok', label: 'TikTok', icon: Music2 },
       ],
     },
     {
@@ -465,6 +469,7 @@ export function AdminPanelView({
     'meta-facebook': ['Facebook · Messenger', 'Playbeat Digital page inbox & replies'],
     'meta-instagram': ['Instagram', '@playbeatdigital profile & content'],
     'meta-whatsapp': ['WhatsApp Business', 'Cloud API status, numbers & templates'],
+    tiktok: ['TikTok for Business', 'App credentials · Events API 2.0 lead events'],
     crm: ['Leads CRM & Catalog', 'Pipeline NEW → WON · full catalogue browser'],
     'crm-platform': ['CRM Platform', 'playbeat-crm-platform console'],
     diagnostics: ['Gateway Diagnostics', 'Payment rails & integrations'],
@@ -689,6 +694,7 @@ export function AdminPanelView({
       {activeTab === 'meta-facebook' && <MetaFacebookView onShowToast={onShowToast} />}
       {activeTab === 'meta-instagram' && <MetaInstagramView onShowToast={onShowToast} />}
       {activeTab === 'meta-whatsapp' && <MetaWhatsappView onShowToast={onShowToast} />}
+      {activeTab === 'tiktok' && <TiktokView onShowToast={onShowToast} />}
 
       {/* ══════════════ TAB 2: ADMIN-ONLY WORLDWIDE EXTRACTION & SYNC ══════════════ */}
       {activeTab === 'extraction' && (
@@ -1248,6 +1254,38 @@ export function AdminPanelView({
                         {inq.customerPhone ? ` · ${inq.customerPhone}` : ''}
                       </p>
                       {inq.notes && <p className="text-[11px] text-[#9eb2db]">{inq.notes}</p>}
+                      {(inq.capi || inq.tiktok) && (
+                        <p className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {inq.capi && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                                inq.capi.status === 'sent'
+                                  ? 'bg-[#22c55e]/15 border-[#22c55e]/50 text-[#86efac]'
+                                  : inq.capi.status === 'failed'
+                                    ? 'bg-[#ef4444]/15 border-[#ef4444]/50 text-[#fca5a5]'
+                                    : 'bg-[#ffd958]/15 border-[#ffd958]/50 text-[#ffd958]'
+                              }`}
+                              title={`Meta CAPI · ${inq.capi.detail}`}
+                            >
+                              Meta CAPI {inq.capi.status.toUpperCase()}
+                            </span>
+                          )}
+                          {inq.tiktok && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                                inq.tiktok.status === 'sent'
+                                  ? 'bg-[#22c55e]/15 border-[#22c55e]/50 text-[#86efac]'
+                                  : inq.tiktok.status === 'failed'
+                                    ? 'bg-[#ef4444]/15 border-[#ef4444]/50 text-[#fca5a5]'
+                                    : 'bg-[#ffd958]/15 border-[#ffd958]/50 text-[#ffd958]'
+                              }`}
+                              title={`TikTok · ${inq.tiktok.detail}`}
+                            >
+                              TikTok {inq.tiktok.status.toUpperCase()}
+                            </span>
+                          )}
+                        </p>
+                      )}
                     </div>
 
                     <select

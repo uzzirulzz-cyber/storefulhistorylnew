@@ -183,15 +183,6 @@ export function StorefrontFooter({
                   Playbeat LIVE TV
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectView('admin')}
-                  className="hover:text-[#ffd958] cursor-pointer"
-                >
-                  Merchant Admin Portal
-                </button>
-              </li>
             </ul>
           </div>
 

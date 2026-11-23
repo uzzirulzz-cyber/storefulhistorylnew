@@ -99,7 +99,42 @@ export interface MetaWhatsappResponse {
   error?: string | null;
   permissions?: string[];
   note?: string;
+  source?: 'discovered' | 'configured' | null;
+  waPhoneNumberId?: string;
+  tokenSource?: 'shared' | 'dedicated';
   fetchedAt?: string;
+}
+
+export interface MetaConfig {
+  wabaId: string;
+  waPhoneNumberId: string;
+  datasetId: string;
+  testEventCode: string;
+}
+
+export interface MetaConfigResponse {
+  ok: boolean;
+  config: MetaConfig;
+}
+
+export interface MetaSendResponse {
+  ok: boolean;
+  messageId?: string;
+  error?: string;
+  code?: number;
+  subcode?: number;
+}
+
+export interface InquiryDeliveryStatus {
+  status: 'sent' | 'failed' | 'skipped';
+  detail: string;
+  at: string;
+}
+
+export interface MetaResendResponse {
+  ok: boolean;
+  inquiry?: { capi?: InquiryDeliveryStatus; tiktok?: InquiryDeliveryStatus };
+  error?: string;
 }
 
 export interface MetaOverviewResponse {
@@ -132,6 +167,40 @@ export function fetchMetaWhatsapp(): Promise<MetaWhatsappResponse> {
 
 export function fetchMetaOverview(): Promise<MetaOverviewResponse> {
   return getJson<MetaOverviewResponse>('/api/admin/meta/overview');
+}
+
+export function fetchMetaConfig(): Promise<MetaConfigResponse> {
+  return getJson<MetaConfigResponse>('/api/admin/meta/config');
+}
+
+export async function saveMetaConfig(patch: Partial<MetaConfig>): Promise<MetaConfigResponse> {
+  const res = await adminFetch('/api/admin/meta/config', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  const data = (await res.json().catch(() => ({}))) as MetaConfigResponse & { error?: string };
+  if (!res.ok) throw new Error(data.error || 'Could not save Meta config.');
+  return data;
+}
+
+export async function sendWhatsAppMessage(to: string, message: string): Promise<MetaSendResponse> {
+  const res = await adminFetch('/api/admin/meta/whatsapp/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to, message }),
+  });
+  return (await res.json().catch(() => ({}))) as MetaSendResponse;
+}
+
+/** (Re)send the Meta Conversions API Lead event for one CRM inquiry. */
+export async function resendCapiLead(inquiryId: string): Promise<InquiryDeliveryStatus> {
+  const res = await adminFetch(`/api/admin/inquiries/${encodeURIComponent(inquiryId)}/capi`, {
+    method: 'POST',
+  });
+  const data = (await res.json().catch(() => ({}))) as MetaResendResponse;
+  if (!res.ok) throw new Error(data.error || 'CAPI resend failed.');
+  return data.inquiry?.capi || { status: 'failed', detail: 'No delivery status returned.', at: '' };
 }
 
 export async function sendMessengerReply(recipientId: string, message: string): Promise<{ ok: boolean; error?: string }> {
