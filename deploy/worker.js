@@ -243,23 +243,25 @@ function lastSyncStatus(state) {
   };
 }
 
-function storeConfig() {
+function storeConfig(env) {
+  const rapid = rapidPublicConfig(env);
   return {
     storeName: 'Playbeat Digital',
     pkrPerUsd: RATE,
-    defaultRail: 'manual',
+    defaultRail: 'rapid',
     paypal: { enabled: false, clientId: '', environment: 'sandbox' },
     rapid: {
-      enabled: false,
-      merchantId: '1367',
-      environment: 'TEST',
-      sdkUrl: 'https://secure.rapid-gateway.com/sdk/v1/rapidpay.js',
+      enabled: rapid.enabled,
+      merchantId: rapid.merchantId,
+      environment: rapid.environment,
+      sdkUrl: RAPID_SDK_URL,
     },
     electronicFirst: { configured: false },
   };
 }
 
-function readiness() {
+function readiness(env) {
+  const rapid = rapidPublicConfig(env);
   return {
     usdToPkrRate: RATE,
     electronicFirst: {
@@ -269,11 +271,12 @@ function readiness() {
     },
     paypal: { configured: false, environment: 'sandbox', baseUrl: 'https://api-m.sandbox.paypal.com' },
     rapidGateway: {
-      configured: false,
-      merchantId: '1367',
-      environment: 'TEST',
-      baseUrl: 'https://secure.rapid-gateway.com',
-      signingSaltConfigured: false,
+      configured: rapid.enabled,
+      merchantId: rapid.merchantId,
+      environment: rapid.environment,
+      baseUrl: RAPID_BASE_URL,
+      signingSaltConfigured: rapid.webhookSecretConfigured,
+      usingSharedSandboxClient: rapid.usingSharedSandboxClient,
     },
   };
 }
@@ -547,6 +550,272 @@ function isAdminProtectedPath(path, method) {
 }
 
 // ---------------------------------------------------------------------------
+// Rapid Gateway (PKR rail: card / wallet / bank transfer / Raast)
+// Docs flow: OAuth2 client-credentials token (299s TTL) -> POST /v1/checkout-
+// sessions (amount locked server-side) -> RapidPay SDK iframe on the storefront
+// -> GET /v1/checkout-sessions/{id} as the source of truth for fulfillment.
+// Signed transaction.completed / transaction.failed webhooks are triggers only;
+// an order is marked PAID_FULFILLED exclusively on an API-confirmed SUCCEEDED
+// status (or an explicit TEST-environment simulation).
+// ---------------------------------------------------------------------------
+
+const RAPID_BASE_URL = 'https://secure.rapid-gateway.com';
+const RAPID_SDK_URL = 'https://secure.rapid-gateway.com/sdk/v1/rapidpay.js';
+const RAPID_CONFIG_ERROR =
+  'Rapid Gateway credentials are not configured on this deployment. Use the Manual payment rail or add RAPID_MERCHANT_ID/RAPID_CLIENT_ID/RAPID_CLIENT_SECRET secrets.';
+// Shared public sandbox credential published in the Rapid integration docs
+// (valid for X-Environment: TEST only — never a live credential).
+const RAPID_SHARED_SANDBOX = { clientId: 'client', clientSecret: 'secret' };
+
+function rapidConfig(env) {
+  const merchantId = String(env.RAPID_MERCHANT_ID || '').trim();
+  const clientId = String(env.RAPID_CLIENT_ID || '').trim();
+  const clientSecret = String(env.RAPID_CLIENT_SECRET || '').trim();
+  const webhookSecret = String(env.RAPID_WEBHOOK_SECRET || '').trim();
+  const envOverride = String(env.RAPID_ENV || '').trim().toUpperCase();
+  const configured = Boolean(merchantId && clientId && clientSecret);
+  const usingSharedSandbox = clientId === RAPID_SHARED_SANDBOX.clientId && clientSecret === RAPID_SHARED_SANDBOX.clientSecret;
+  let environment;
+  if (envOverride === 'LIVE' || envOverride === 'TEST') {
+    environment = envOverride;
+  } else {
+    environment = configured && !usingSharedSandbox ? 'LIVE' : 'TEST';
+  }
+  return { configured, usingSharedSandbox, environment, merchantId, clientId, clientSecret, webhookSecret, hasWebhookSecret: Boolean(webhookSecret) };
+}
+
+function rapidPublicConfig(env) {
+  const cfg = rapidConfig(env);
+  return {
+    enabled: cfg.configured,
+    merchantId: cfg.merchantId,
+    environment: cfg.environment,
+    usingSharedSandboxClient: cfg.usingSharedSandbox,
+    webhookSecretConfigured: cfg.hasWebhookSecret,
+  };
+}
+
+const rapidTokenCache = { key: '', token: '', expAt: 0 };
+
+async function rapidAccessToken(cfg) {
+  const key = `${cfg.clientId}:${cfg.clientSecret}:${cfg.environment}`;
+  if (rapidTokenCache.token && rapidTokenCache.key === key && Date.now() < rapidTokenCache.expAt) {
+    return rapidTokenCache.token;
+  }
+  const res = await fetch(`${RAPID_BASE_URL}/oauth2/token`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${btoa(`${cfg.clientId}:${cfg.clientSecret}`)}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: 'grant_type=client_credentials',
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(`Rapid Gateway auth failed (HTTP ${res.status}${data.error_description ? `: ${data.error_description}` : data.error ? `: ${data.error}` : ''})`);
+  }
+  const ttlMs = Math.max(60, (Number(data.expires_in) || 299) - 30) * 1000;
+  rapidTokenCache.key = key;
+  rapidTokenCache.token = data.access_token;
+  rapidTokenCache.expAt = Date.now() + ttlMs;
+  return rapidTokenCache.token;
+}
+
+async function rapidCreateSession(cfg, { amount, basketId, customerEmail, customerMobile }) {
+  const token = await rapidAccessToken(cfg);
+  const res = await fetch(`${RAPID_BASE_URL}/v1/checkout-sessions`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'X-Environment': cfg.environment,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      merchantId: Number(cfg.merchantId),
+      amount: Math.round(Number(amount) * 100) / 100,
+      currency: 'PKR',
+      basketId,
+      customerEmail,
+      customerMobile,
+    }),
+  });
+  const payload = await res.json().catch(() => ({}));
+  const data = (payload.additionalData && payload.additionalData.data) || payload.data || payload || {};
+  if (!res.ok || !data.sessionId) {
+    const msg = payload.message ? `: ${payload.message}` : '';
+    throw new Error(`Rapid Gateway session creation failed (HTTP ${res.status}${msg})`);
+  }
+  return data;
+}
+
+async function rapidSessionStatus(cfg, sessionId) {
+  const token = await rapidAccessToken(cfg);
+  const res = await fetch(`${RAPID_BASE_URL}/v1/checkout-sessions/${encodeURIComponent(sessionId)}`, {
+    headers: { Authorization: `Bearer ${token}`, 'X-Environment': cfg.environment },
+  });
+  const payload = await res.json().catch(() => ({}));
+  const data = (payload.additionalData && payload.additionalData.data) || payload.data || payload || {};
+  if (!res.ok) {
+    throw new Error(`Rapid Gateway status check failed (HTTP ${res.status}${payload.message ? `: ${payload.message}` : ''})`);
+  }
+  return String(data.status || 'UNKNOWN').toUpperCase();
+}
+
+async function appendWebhookLog(env, entry) {
+  const data = await loadOrdersData(env);
+  data.webhookLogs = Array.isArray(data.webhookLogs) ? data.webhookLogs : [];
+  data.webhookLogs.unshift({ at: new Date().toISOString(), ...entry });
+  if (data.webhookLogs.length > 50) data.webhookLogs.length = 50;
+  await saveOrdersData(env, data);
+}
+
+async function applyRapidVerification(env, cfg, sessionId, source) {
+  const data = await loadOrdersData(env);
+  const idx = data.orders.findIndex((o) => o.rapidSessionId === sessionId);
+  if (idx < 0) return { order: null, gatewayStatus: null };
+  const gatewayStatus = await rapidSessionStatus(cfg, sessionId);
+  const order = data.orders[idx];
+  const now = new Date().toISOString();
+  if (gatewayStatus === 'SUCCEEDED' && order.status !== 'PAID_FULFILLED') {
+    order.status = 'PAID_FULFILLED';
+    order.statusDetail = `Rapid Gateway ${cfg.environment} payment SUCCEEDED — verified server-side via session status API (source: ${source}) at ${now}.`;
+    order.updatedAt = now;
+    data.orders[idx] = fulfillOrderKeys(order);
+  } else if (gatewayStatus === 'FAILED' && order.status !== 'PAID_FULFILLED') {
+    order.status = 'FAILED';
+    order.statusDetail = `Rapid Gateway session FAILED (source: ${source}) at ${now}. No funds captured; customer may retry.`;
+    order.updatedAt = now;
+    data.orders[idx] = order;
+  } else if (gatewayStatus === 'EXPIRED' && order.status !== 'PAID_FULFILLED') {
+    order.status = 'EXPIRED';
+    order.statusDetail = `Rapid Gateway session EXPIRED without payment (source: ${source}) at ${now}.`;
+    order.updatedAt = now;
+    data.orders[idx] = order;
+  } else if (order.status === 'AWAITING_PAYMENT' && gatewayStatus === 'PROCESSING') {
+    order.status = 'PROCESSING';
+    order.statusDetail = `Rapid Gateway session PROCESSING (source: ${source}) at ${now} — awaiting wallet/Raast approval or 3-D Secure completion.`;
+    order.updatedAt = now;
+    data.orders[idx] = order;
+  } else if (order.status !== 'PAID_FULFILLED') {
+    order.statusDetail = `Rapid Gateway session status ${gatewayStatus} (source: ${source}) at ${now}.`;
+    order.updatedAt = now;
+    data.orders[idx] = order;
+  }
+  await saveOrdersData(env, data);
+  return { order: data.orders[idx], gatewayStatus };
+}
+
+async function handleRapidWebhook(request, env) {
+  const cfg = rapidConfig(env);
+  const raw = await request.text();
+  let event = {};
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    event = {};
+  }
+  const type = String(event.event || event.type || event.eventType || 'unknown');
+  const data = (event.additionalData && event.additionalData.data) || event.data || event || {};
+  const sessionId = String(data.sessionId || event.sessionId || '');
+  const sigHeader =
+    request.headers.get('x-signature') || request.headers.get('x-rapid-signature') || request.headers.get('x-webhook-signature') || '';
+  if (cfg.hasWebhookSecret && sigHeader) {
+    const expected = await hmacHex(raw, cfg.webhookSecret);
+    if (expected !== sigHeader.trim().toLowerCase()) {
+      await appendWebhookLog(env, { kind: type, sessionId, source: 'rapid-gateway', detail: 'Signature mismatch — webhook rejected.' });
+      return json({ ok: false, error: 'Invalid webhook signature.' }, 401);
+    }
+  }
+  await appendWebhookLog(env, {
+    kind: type,
+    sessionId,
+    source: 'rapid-gateway',
+    detail: `Webhook received (signature ${cfg.hasWebhookSecret ? (sigHeader ? 'verified' : 'absent — re-verifying via session API') : 'no secret configured — re-verifying via session API'}).`,
+  });
+  let outcome = sessionId ? 'no matching order' : 'no sessionId in payload';
+  if (sessionId && cfg.configured) {
+    try {
+      const result = await applyRapidVerification(env, cfg, sessionId, `webhook:${type}`);
+      if (result.order) outcome = `order ${result.order.orderId} -> ${result.order.status}`;
+    } catch (err) {
+      outcome = `re-verification failed: ${err instanceof Error ? err.message : 'unknown error'}`;
+    }
+  }
+  return json({ ok: true, received: type, outcome });
+}
+
+async function handleRapidSimulateWebhook(request, env) {
+  const cfg = rapidConfig(env);
+  if (cfg.environment !== 'TEST') {
+    return json({ error: 'simulate-webhook is only available in the TEST environment.' }, 403);
+  }
+  const body = await readBody(request);
+  const sessionId = String(body.sessionId || '');
+  const eventType = String(body.eventType || 'transaction.completed');
+  if (!sessionId) return json({ error: 'sessionId is required.' }, 400);
+  await appendWebhookLog(env, { kind: eventType, sessionId, source: 'simulated', detail: 'Simulated signed webhook delivery (TEST sandbox).' });
+  const data = await loadOrdersData(env);
+  const idx = data.orders.findIndex((o) => o.rapidSessionId === sessionId);
+  if (idx >= 0) {
+    const order = data.orders[idx];
+    if (order.rapidEnvironment !== 'TEST') {
+      return json({ ok: false, error: 'Simulation refused: order was created in LIVE environment.' }, 403);
+    }
+    const now = new Date().toISOString();
+    if (order.status !== 'PAID_FULFILLED' && eventType.includes('completed')) {
+      order.status = 'PAID_FULFILLED';
+      order.statusDetail = `TEST sandbox simulated payment (${eventType}) at ${now} — not a live charge. Fulfillment keys issued for pipeline verification.`;
+      order.updatedAt = now;
+      data.orders[idx] = fulfillOrderKeys(order);
+    } else if (order.status !== 'PAID_FULFILLED' && eventType.includes('failed')) {
+      order.status = 'FAILED';
+      order.statusDetail = `TEST sandbox simulated payment failure (${eventType}) at ${now}.`;
+      order.updatedAt = now;
+      data.orders[idx] = order;
+    }
+    await saveOrdersData(env, data);
+    return json({ ok: true, simulated: true, eventType, order: data.orders[idx] });
+  }
+  return json({ ok: true, simulated: true, eventType, order: null });
+}
+
+async function handleRapidTestAuth(request, env) {
+  const body = await readBody(request);
+  const useShared = Boolean(body.useSharedSandboxClient);
+  const cfg = rapidConfig(env);
+  const clientId = useShared || !cfg.clientId ? RAPID_SHARED_SANDBOX.clientId : cfg.clientId;
+  const clientSecret = useShared || !cfg.clientSecret ? RAPID_SHARED_SANDBOX.clientSecret : cfg.clientSecret;
+  const mode = useShared ? 'shared-sandbox' : 'configured';
+  try {
+    const res = await fetch(`${RAPID_BASE_URL}/oauth2/token`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'grant_type=client_credentials',
+    });
+    const data = await res.json().catch(() => ({}));
+    const ok = res.ok && Boolean(data.access_token);
+    return json(
+      {
+        ok,
+        mode,
+        environment: useShared ? 'TEST' : cfg.environment,
+        merchantId: cfg.merchantId || null,
+        httpStatus: res.status,
+        tokenType: data.token_type || null,
+        expiresIn: data.expires_in || null,
+        error: data.error || data.error_description || null,
+      },
+      ok ? 200 : 502,
+    );
+  } catch (err) {
+    return json({ ok: false, mode, error: err instanceof Error ? err.message : 'Rapid auth probe failed.' }, 502);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Main fetch handler
 // ---------------------------------------------------------------------------
 
@@ -605,7 +874,7 @@ export default {
         return json({ ok: true, store: 'Playbeat Digital', timestamp: new Date().toISOString() });
       }
       if (path === '/api/config' && method === 'GET') {
-        return json(storeConfig());
+        return json(storeConfig(env));
       }
 
       // ---- Storefront ----
@@ -1165,7 +1434,7 @@ export default {
       // ---- Diagnostics & orders ----
       if (path === '/api/integrations/readiness' && method === 'GET') {
         const diagState = await loadState(env);
-        return json({ readiness: readiness(), syncStatus: lastSyncStatus(diagState), webhookLogs: [] });
+        return json({ readiness: readiness(env), syncStatus: lastSyncStatus(diagState), webhookLogs: [] });
       }
       if (path === '/api/orders' && method === 'GET') {
         const data = await loadOrdersData(env);
@@ -1238,15 +1507,124 @@ export default {
         return json({ ok: true, removedOrderId: orderId, remaining: data.orders.length });
       }
 
+      // ---- Rapid Gateway (PKR rail: card / wallet / bank / Raast) ----
+      if (path === '/api/rapid/create-session' && method === 'POST') {
+        const cfg = rapidConfig(env);
+        if (!cfg.configured) return notConfigured(RAPID_CONFIG_ERROR);
+        const body = await readBody(request);
+        const customerEmail = String(body.customerEmail || '').trim();
+        if (!customerEmail.includes('@')) {
+          return json({ error: 'Valid customer email is required for delivery.' }, 400);
+        }
+        const state = await loadState(env);
+        let cart;
+        try {
+          cart = computeAuthoritativeCart(state, body.items);
+        } catch (err) {
+          return json({ error: err instanceof Error ? err.message : 'Failed to create Rapid order.' }, 400);
+        }
+        const environmentOverride = String(body.environmentOverride || '').trim().toUpperCase();
+        const environment = environmentOverride === 'TEST' || environmentOverride === 'LIVE' ? environmentOverride : cfg.environment;
+        const testScenario = environment === 'TEST' ? String(body.testScenario || 'AUTO').trim().toUpperCase() : undefined;
+        const sandboxAmountOverride = environment === 'TEST' ? Number(body.sandboxAmountOverride) : NaN;
+        // LIVE: the charge amount is locked server-side to the authoritative cart
+        // total - the customer can never change what they pay.
+        const sessionAmountPkr =
+          environment === 'TEST' && Number.isFinite(sandboxAmountOverride) && sandboxAmountOverride > 0
+            ? Math.round(sandboxAmountOverride)
+            : cart.totalPkr;
+        const orderId = `PB-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+        let session;
+        try {
+          session = await rapidCreateSession({ ...cfg, environment }, {
+            amount: sessionAmountPkr,
+            basketId: orderId,
+            customerEmail,
+            customerMobile: String(body.customerMobile || '').trim() || '03001234567',
+          });
+        } catch (err) {
+          return json({ ok: false, error: err instanceof Error ? err.message : 'Rapid Gateway session creation failed.' }, 502);
+        }
+        const now = new Date().toISOString();
+        const scenarioNote =
+          environment === 'TEST' && testScenario && testScenario !== 'AUTO'
+            ? ` (scenario: ${testScenario}${sessionAmountPkr !== cart.totalPkr ? `, sandbox magic amount ${sessionAmountPkr} PKR` : ''})`
+            : '';
+        const order = {
+          orderId,
+          createdAt: now,
+          updatedAt: now,
+          customerEmail,
+          customerMobile: String(body.customerMobile || '').trim(),
+          paymentRail: 'rapid',
+          currency: 'PKR',
+          totalUsd: cart.totalUsd,
+          totalPkr: cart.totalPkr,
+          status: 'AWAITING_PAYMENT',
+          statusDetail:
+            environment === 'TEST'
+              ? `Rapid Gateway TEST session ${session.sessionId} awaiting payment${scenarioNote}.`
+              : `Rapid Gateway LIVE session ${session.sessionId} awaiting payment - amount locked server-side at ${cart.totalPkr} PKR.`,
+          items: cart.items,
+          rapidSessionId: session.sessionId,
+          rapidEnvironment: environment,
+          rapidTestScenario: testScenario || undefined,
+          issuedKeys: [],
+        };
+        const data = await loadOrdersData(env);
+        data.orders.unshift(order);
+        await saveOrdersData(env, data);
+        return json(
+          {
+            sessionId: session.sessionId,
+            clientSecret: session.clientSecret,
+            publishableKey: session.publishableKey,
+            sdkUrl: RAPID_SDK_URL,
+            amountPkr: sessionAmountPkr,
+            environment,
+            liveGatewayConnected: true,
+            order,
+          },
+          201,
+        );
+      }
+      if (path.startsWith('/api/rapid/session-status/') && method === 'GET') {
+        const cfg = rapidConfig(env);
+        if (!cfg.configured) return notConfigured(RAPID_CONFIG_ERROR);
+        const sessionId = decodeURIComponent(path.slice('/api/rapid/session-status/'.length));
+        if (!sessionId) return json({ error: 'sessionId is required.' }, 400);
+        try {
+          const result = await applyRapidVerification(env, cfg, sessionId, 'status-poll');
+          if (!result.order) return json({ error: `No order found for Rapid session ${sessionId}.` }, 404);
+          return json({ gatewayStatus: result.gatewayStatus, order: result.order });
+        } catch (err) {
+          return json({ ok: false, error: err instanceof Error ? err.message : 'Rapid verification failed.' }, 502);
+        }
+      }
+      if (path === '/api/rapid/webhook' && method === 'POST') {
+        return handleRapidWebhook(request, env);
+      }
+      if (path === '/api/webhooks/rapid' || path === '/api/webhooks/rapid-gateway') {
+        return handleRapidWebhook(request, env);
+      }
+      if (path === '/api/rapid/simulate-webhook' && method === 'POST') {
+        return handleRapidSimulateWebhook(request, env);
+      }
+      if (path === '/api/rapid/test-auth' && method === 'POST') {
+        return handleRapidTestAuth(request, env);
+      }
+
       // ---- Payment gateways (secrets not configured on this deployment) ----
       if (path.startsWith('/api/paypal/')) {
         return notConfigured('PayPal client credentials are not configured on this deployment. Use the Manual payment rail or add PAYPAL_CLIENT_ID/PAYPAL_CLIENT_SECRET secrets.');
       }
       if (path.startsWith('/api/rapid/')) {
-        return notConfigured('Rapid Gateway credentials are not configured on this deployment. Use the Manual payment rail or add RAPID_MERCHANT_ID/RAPID_CLIENT_ID/RAPID_CLIENT_SECRET secrets.');
+        const cfg = rapidConfig(env);
+        if (!cfg.configured) return notConfigured(RAPID_CONFIG_ERROR);
+        return json({ error: 'Unknown Rapid Gateway endpoint.' }, 404);
       }
       if (path.startsWith('/api/webhooks/')) {
-        return json({ ok: false, error: 'Webhook signing salt is not configured on this deployment.' }, 401);
+        return json({ error: 'Unknown webhook endpoint.' }, 404);
       }
 
       return json({ error: 'Not found.' }, 404);
