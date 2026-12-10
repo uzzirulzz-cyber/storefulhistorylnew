@@ -140,7 +140,7 @@ export interface CartItem {
   section?: StorefrontSection;
 }
 
-export type PaymentRail = 'rapid' | 'paypal' | 'manual';
+export type PaymentRail = 'rapid' | 'paypal' | 'manual' | 'polar';
 
 export type ManualChannel =
   | 'Bank Transfer (IBAN)'

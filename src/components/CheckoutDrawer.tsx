@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { renderGoogleSurveyOptIn } from '../lib/googleReviews';
+import { polarCheckoutFor } from '../lib/polarCheckouts';
 import type {
   BusinessService,
   CartItem,
@@ -767,8 +768,8 @@ export function CheckoutDrawer({
                   </div>
                 </div>
 
-                {/* Payment Rail Tabs (Rapid Gateway PKR Default First) */}
-                <div className="grid grid-cols-3 gap-2 mt-4" role="tablist">
+                {/* Payment Rail Tabs (Rapid Gateway PKR Default First, Polar Card USD for intl) */}
+                <div className="grid grid-cols-4 gap-2 mt-4" role="tablist">
                   <button
                     type="button"
                     role="tab"
@@ -801,6 +802,23 @@ export function CheckoutDrawer({
                     <CreditCard className="w-4 h-4 text-[#1ea0ff]" />
                     <span className="text-[11.5px] font-bold leading-tight">PayPal Card</span>
                     <small className="text-[10px] text-[#c8d3ea]">Intl · USD</small>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeRail === 'polar'}
+                    onClick={() => {
+                      setActiveRail('polar');
+                      setErrorMsg(null);
+                    }}
+                    className={`co-tab rounded-xl p-2.5 flex flex-col items-center gap-0.5 text-center cursor-pointer ${
+                      activeRail === 'polar' ? 'co-tab-active' : ''
+                    }`}
+                  >
+                    <ShieldCheck className="w-4 h-4 text-[#67e8f9]" />
+                    <span className="text-[11.5px] font-bold leading-tight">Card (USD)</span>
+                    <small className="text-[10px] text-[#c8d3ea]">Polar · Intl</small>
                   </button>
 
                   <button
@@ -1100,6 +1118,44 @@ export function CheckoutDrawer({
                       {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                       Submit Manual Order for Verification
                     </button>
+                  </div>
+                )}
+
+                {/* ── TAB 4: POLAR CARD CHECKOUT (USD, MoR) ── */}
+                {activeRail === 'polar' && (
+                  <div className="mt-4 space-y-3">
+                    <p className="text-xs text-[#c8d3ea] leading-relaxed">
+                      Pay in <b className="text-[#f2f6ff]">USD by card (Visa / Mastercard)</b> via{' '}
+                      <b className="text-[#67e8f9]">Polar</b>, our merchant of record — card data never touches PlayBeat servers, and
+                      VAT / sales tax is calculated automatically. Price:{' '}
+                      <b className="text-[#ffd958] font-mono">${totals.usd.toFixed(2)} USD</b>.
+                    </p>
+
+                    {cart.length === 1 && polarCheckoutFor(cart[0].sku) ? (
+                      <a
+                        href={polarCheckoutFor(cart[0].sku)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="yb rounded-full h-10 w-full text-[13px] font-bold inline-flex items-center justify-center gap-2"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        Pay ${totals.usd.toFixed(2)} by card — secure Polar checkout ↗
+                      </a>
+                    ) : cart.length > 1 ? (
+                      <div className="rounded-xl bg-[#040d29aa] border border-[#1d4ed866] p-3 text-xs text-[#c8d3ea]">
+                        Card checkout processes <b className="text-[#f2f6ff]">one product at a time</b>. Keep a single item in the
+                        cart and tap <b className="text-[#f2f6ff]">Pay by card</b>, or use Rapid Gateway / Manual Pay for bundles.
+                      </div>
+                    ) : (
+                      <div className="rounded-xl bg-[#040d29aa] border border-[#1d4ed866] p-3 text-xs text-[#c8d3ea]">
+                        Card checkout isn't available for this item yet — use Rapid Gateway or Manual Pay.
+                      </div>
+                    )}
+
+                    <p className="text-[10.5px] text-[#8fa3c8]">
+                      After payment you'll receive your key / delivery at the email entered above. Polar appears on your statement
+                      as <span className="font-mono">POLAR*PLAYBEAT</span>.
+                    </p>
                   </div>
                 )}
               </>
