@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playbeat Button Kit — 46 Premium Variants</title>
+  <style>
+    /* ==========================================================================
+       PLAYBEAT PREMIUM BUTTON KIT — Standalone CSS
+       ========================================================================== */
+    :root {
+      --cp-bg: #020817;
+      --cp-surface: #07163f;
+      --cp-surface-elevated: #0a1a3a;
+      --cp-border: #1d4ed8;
+      --cp-border-bright: #00d4ff;
+      --cp-border-dim: #1d4ed866;
+      --cp-text: #f2f6ff;
+      --cp-text-dim: #c8d3ea;
+      --cp-text-muted: #9db4d8;
+      --cp-cyan: #00d4ff;
+      --cp-cyan-glow: #00d4ff80;
+      --cp-magenta: #ff00ff;
+      --cp-magenta-glow: #ff00ff80;
+      --cp-gold: #ffd958;
+      --cp-gold-glow: #ffd95880;
+      --cp-rose: #f43f5e;
+      --cp-rose-glow: #f43f5e80;
+      --cp-emerald: #10b981;
+      --cp-emerald-glow: #10b98180;
+      --cp-violet: #7c3aed;
+      --cp-violet-glow: #7c3aed80;
+      --cp-radius: 0.75rem;
+      --cp-radius-sm: 0.5rem;
+      --cp-radius-lg: 1rem;
+      --cp-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      min-height: 100vh;
+      padding: 2rem;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    h1 { font-size: 2.5rem; font-weight: 900; background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta), var(--cp-gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--cp-text-muted); margin-bottom: 2rem; font-size: 1.1rem; }
+
+    .section { margin-bottom: 3rem; }
+    .section-title { font-size: 1.25rem; font-weight: 700; color: var(--cp-gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .section-title::before { content: ''; width: 4px; height: 1.25rem; background: linear-gradient(180deg, var(--cp-cyan), var(--cp-magenta)); border-radius: 2px; }
+
+    .btn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .btn-card { background: var(--cp-surface); border: 1px solid var(--cp-border-dim); border-radius: 1rem; padding: 1.5rem; transition: all 0.2s; }
+    .btn-card:hover { border-color: var(--cp-cyan); box-shadow: 0 0 24px rgba(0, 212, 255, 0.15); transform: translateY(-2px); }
+    .btn-card h3 { font-size: 0.875rem; font-weight: 700; color: var(--cp-text-muted); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    /* Base Button */
+    .cp-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font-family: inherit; font-weight: 700; letter-spacing: 0.02em;
+      border: none; outline: none; cursor: pointer;
+      transition: var(--cp-transition);
+      position: relative; overflow: hidden; isolation: isolate;
+      text-decoration: none; white-space: nowrap; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cp-btn:focus-visible { outline: 2px solid var(--cp-cyan); outline-offset: 2px; }
+    .cp-btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+    .cp-btn.sm { padding: 0.5rem 1rem; font-size: 0.75rem; border-radius: var(--cp-radius-sm); }
+    .cp-btn:not(.sm):not(.lg):not(.xl) { padding: 0.75rem 1.5rem; font-size: 0.875rem; border-radius: var(--cp-radius); }
+    .cp-btn.lg { padding: 1rem 2rem; font-size: 1rem; border-radius: var(--cp-radius-lg); }
+    .cp-btn.cp-icon { padding: 0.625rem; aspect-ratio: 1; }
+    .cp-btn .badge { position: absolute; top: -0.25rem; right: -0.25rem; min-width: 1.25rem; height: 1.25rem; padding: 0 0.375rem; font-size: 0.625rem; font-weight: 800; font-family: ui-monospace, monospace; color: #030a1f; background: var(--cp-gold); border-radius: 9999px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px var(--cp-gold-glow); }
+    .cp-btn .price { margin-left: 0.25rem; padding: 0 0.5rem; font-size: 0.875em; font-weight: 800; font-family: ui-monospace, monospace; background: rgba(255,255,255,0.15); border-radius: 0.375rem; }
+    .cp-btn .cp-spinner { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cp-spin 0.7s linear infinite; }
+    @keyframes cp-spin { to { transform: rotate(360deg); } }
+
+    /* Variant 1: CYBER */
+    .cp-btn.cp-cyber { background: var(--cp-surface); color: var(--cp-text); border: 2px solid var(--cp-border); box-shadow: 0 0 0 1px var(--cp-border-dim) inset, 0 4px 24px rgba(0,0,0,0.4); }
+    .cp-btn.cp-cyber::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta)); opacity: 0; filter: blur(8px); z-index: -1; transition: opacity 0.3s; }
+    .cp-btn.cp-cyber:hover:not(:disabled) { border-color: var(--cp-cyan); box-shadow: 0 0 0 1px var(--cp-cyan-glow) inset, 0 0 32px var(--cp-cyan-glow), 0 4px 24px rgba(0,0,0,0.5); transform: translateY(-2px); }
+    .cp-btn.cp-cyber:hover:not(:disabled)::before { opacity: 0.4; }
+    .cp-btn.cp-cyber:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 2: DUAL */
+    .cp-btn.cp-dual { background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(255,0,255,0.15)); color: var(--cp-text); border: 2px solid transparent; background-clip: padding-box; }
+    .cp-btn.cp-dual::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta), var(--cp-cyan)); background-size: 200% 200%; animation: cp-dual-shift 3s linear infinite; z-index: -1; opacity: 0.6; mask: linear-gradient(#fff, #fff) padding-box, linear-gradient(#fff, #fff); mask-composite: exclude; -webkit-mask-composite: xor; }
+    @keyframes cp-dual-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .cp-btn.cp-dual:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 40px var(--cp-cyan-glow), 0 0 40px var(--cp-magenta-glow); }
+    .cp-btn.cp-dual:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 3: FILL */
+    .cp-btn.cp-fill { background: linear-gradient(135deg, var(--cp-cyan), var(--cp-violet)); color: #030a1f; box-shadow: 0 4px 24px var(--cp-cyan-glow); }
+    .cp-btn.cp-fill:hover:not(:disabled) { box-shadow: 0 0 32px var(--cp-cyan-glow), 0 0 32px var(--cp-violet-glow); transform: translateY(-2px); }
+    .cp-btn.cp-fill:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 4: GLASS */
+    .cp-btn.cp-glass { background: rgba(7,22,63,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--cp-text); border: 1px solid var(--cp-border-dim); box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset, 0 4px 24px rgba(0,0,0,0.3); }
+    .cp-btn.cp-glass:hover:not(:disabled) { background: rgba(10,26,58,0.85); border-color: var(--cp-cyan); box-shadow: 0 0 0 1px var(--cp-cyan-glow) inset, 0 0 24px var(--cp-cyan-glow), 0 4px 24px rgba(0,0,0,0.4); transform: translateY(-2px); }
+    .cp-btn.cp-glass:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 5: GLITCH */
+    .cp-btn.cp-glitch { background: var(--cp-surface); color: var(--cp-text); border: 2px solid var(--cp-border); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    .cp-btn.cp-glitch::before, .cp-btn.cp-glitch::after { content: attr(data-text); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; opacity: 0; pointer-events: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    .cp-btn.cp-glitch::before { color: var(--cp-cyan); text-shadow: 0 0 8px var(--cp-cyan); animation: cp-glitch-1 2s infinite linear alternate-reverse; }
+    .cp-btn.cp-glitch::after { color: var(--cp-magenta); text-shadow: 0 0 8px var(--cp-magenta); animation: cp-glitch-2 2s infinite linear alternate-reverse; }
+    @keyframes cp-glitch-1 { 0%,90%,100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: translate(0); opacity: 0; } 92% { clip-path: polygon(0 20%, 100% 20%, 100% 80%, 0 80%); transform: translate(-2px, 1px); opacity: 0.8; } 94% { clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); transform: translate(2px, -1px); opacity: 0.6; } 96% { clip-path: polygon(0 10%, 100% 10%, 100% 90%, 0 90%); transform: translate(-1px, 2px); opacity: 0.4; } }
+    @keyframes cp-glitch-2 { 0%,90%,100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: translate(0); opacity: 0; } 91% { clip-path: polygon(0 30%, 100% 30%, 100% 70%, 0 70%); transform: translate(2px, -2px); opacity: 0.8; } 93% { clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%); transform: translate(-2px, 1px); opacity: 0.6; } 95% { clip-path: polygon(0 80%, 100% 80%, 100% 20%, 0 20%); transform: translate(1px, -2px); opacity: 0.4; } }
+    .cp-btn.cp-glitch:hover:not(:disabled)::before, .cp-btn.cp-glitch:hover:not(:disabled)::after { animation-duration: 0.1s; }
+    .cp-btn.cp-glitch:hover:not(:disabled) { border-color: var(--cp-cyan); box-shadow: 0 0 32px var(--cp-cyan-glow); transform: translateY(-2px); }
+
+    /* Variant 6: GRADIENT */
+    .cp-btn.cp-gradient { background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta), var(--cp-gold), var(--cp-cyan)); background-size: 300% 300%; color: #030a1f; animation: cp-gradient-flow 6s ease infinite; border: none; box-shadow: 0 4px 24px rgba(0,212,255,0.3); }
+    @keyframes cp-gradient-flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .cp-btn.cp-gradient:hover:not(:disabled) { animation-duration: 2s; transform: translateY(-2px); box-shadow: 0 0 40px var(--cp-cyan-glow), 0 0 20px var(--cp-magenta-glow); }
+    .cp-btn.cp-gradient:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 7: SLIDE */
+    .cp-btn.cp-slide { background: var(--cp-surface); color: var(--cp-text); border: 2px solid var(--cp-cyan); z-index: 1; }
+    .cp-btn.cp-slide::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--cp-cyan), var(--cp-violet)); transform: scaleX(0); transform-origin: left; z-index: -1; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-radius: inherit; }
+    .cp-btn.cp-slide:hover:not(:disabled)::before { transform: scaleX(1); }
+    .cp-btn.cp-slide:hover:not(:disabled) { color: #030a1f; border-color: transparent; box-shadow: 0 0 32px var(--cp-cyan-glow); transform: translateY(-2px); }
+    .cp-btn.cp-slide:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 8: NEON */
+    .cp-btn.cp-neon { background: transparent; color: var(--cp-cyan); border: 2px solid var(--cp-cyan); text-shadow: 0 0 8px var(--cp-cyan); box-shadow: 0 0 8px var(--cp-cyan-glow) inset, 0 0 16px var(--cp-cyan-glow); }
+    .cp-btn.cp-neon:hover:not(:disabled) { background: rgba(0,212,255,0.1); box-shadow: 0 0 16px var(--cp-cyan-glow) inset, 0 0 32px var(--cp-cyan-glow), 0 0 48px var(--cp-cyan-glow); transform: translateY(-2px); }
+    .cp-btn.cp-neon:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+    .cp-btn.cp-neon.cp-magenta { color: var(--cp-magenta); border-color: var(--cp-magenta); text-shadow: 0 0 8px var(--cp-magenta); box-shadow: 0 0 8px var(--cp-magenta-glow) inset, 0 0 16px var(--cp-magenta-glow); }
+    .cp-btn.cp-neon.cp-magenta:hover:not(:disabled) { background: rgba(255,0,255,0.1); box-shadow: 0 0 16px var(--cp-magenta-glow) inset, 0 0 32px var(--cp-magenta-glow), 0 0 48px var(--cp-magenta-glow); }
+    .cp-btn.cp-neon.cp-gold { color: var(--cp-gold); border-color: var(--cp-gold); text-shadow: 0 0 8px var(--cp-gold); box-shadow: 0 0 8px var(--cp-gold-glow) inset, 0 0 16px var(--cp-gold-glow); }
+    .cp-btn.cp-neon.cp-gold:hover:not(:disabled) { background: rgba(255,217,88,0.1); box-shadow: 0 0 16px var(--cp-gold-glow) inset, 0 0 32px var(--cp-gold-glow), 0 0 48px var(--cp-gold-glow); }
+
+    /* Variant 9: OUTLINE */
+    .cp-btn.cp-outline { background: transparent; color: var(--cp-text); border: 2px solid var(--cp-border); }
+    .cp-btn.cp-outline:hover:not(:disabled) { background: var(--cp-surface); border-color: var(--cp-cyan); box-shadow: 0 0 24px var(--cp-cyan-glow); transform: translateY(-2px); }
+    .cp-btn.cp-outline:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* Variant 10: PARTICLE */
+    .cp-btn.cp-particle { background: linear-gradient(135deg, var(--cp-cyan), var(--cp-violet)); color: #030a1f; border: none; box-shadow: 0 4px 24px var(--cp-cyan-glow); }
+    .cp-btn.cp-particle:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 32px var(--cp-cyan-glow), 0 0 32px var(--cp-violet-glow); }
+    .cp-btn.cp-particle:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    /* State Modifiers */
+    .cp-btn.cp-danger.cp-cyber { border-color: var(--cp-rose); }
+    .cp-btn.cp-danger.cp-cyber:hover:not(:disabled) { border-color: var(--cp-rose); box-shadow: 0 0 0 1px var(--cp-rose-glow) inset, 0 0 32px var(--cp-rose-glow); }
+    .cp-btn.cp-danger.cp-glass:hover:not(:disabled) { border-color: var(--cp-rose); box-shadow: 0 0 0 1px var(--cp-rose-glow) inset, 0 0 24px var(--cp-rose-glow); }
+    .cp-btn.cp-danger.cp-outline:hover:not(:disabled) { border-color: var(--cp-rose); box-shadow: 0 0 24px var(--cp-rose-glow); }
+    .cp-btn.cp-danger.cp-neon { color: var(--cp-rose); border-color: var(--cp-rose); text-shadow: 0 0 8px var(--cp-rose); box-shadow: 0 0 8px var(--cp-rose-glow) inset, 0 0 16px var(--cp-rose-glow); }
+    .cp-btn.cp-danger.cp-neon:hover:not(:disabled) { background: rgba(244,63,94,0.1); box-shadow: 0 0 16px var(--cp-rose-glow) inset, 0 0 32px var(--cp-rose-glow), 0 0 48px var(--cp-rose-glow); }
+    .cp-btn.cp-danger.cp-fill { background: linear-gradient(135deg, var(--cp-rose), #be185d); }
+    .cp-btn.cp-danger.cp-dual::before { background: linear-gradient(135deg, var(--cp-rose), #be185d, var(--cp-rose)); }
+
+    .cp-btn.cp-success.cp-cyber { border-color: var(--cp-emerald); }
+    .cp-btn.cp-success.cp-cyber:hover:not(:disabled) { border-color: var(--cp-emerald); box-shadow: 0 0 0 1px var(--cp-emerald-glow) inset, 0 0 32px var(--cp-emerald-glow); }
+    .cp-btn.cp-success.cp-glass:hover:not(:disabled) { border-color: var(--cp-emerald); box-shadow: 0 0 0 1px var(--cp-emerald-glow) inset, 0 0 24px var(--cp-emerald-glow); }
+    .cp-btn.cp-success.cp-outline:hover:not(:disabled) { border-color: var(--cp-emerald); box-shadow: 0 0 24px var(--cp-emerald-glow); }
+    .cp-btn.cp-success.cp-neon { color: var(--cp-emerald); border-color: var(--cp-emerald); text-shadow: 0 0 8px var(--cp-emerald); box-shadow: 0 0 8px var(--cp-emerald-glow) inset, 0 0 16px var(--cp-emerald-glow); }
+    .cp-btn.cp-success.cp-neon:hover:not(:disabled) { background: rgba(16,185,129,0.1); box-shadow: 0 0 16px var(--cp-emerald-glow) inset, 0 0 32px var(--cp-emerald-glow), 0 0 48px var(--cp-emerald-glow); }
+    .cp-btn.cp-success.cp-fill { background: linear-gradient(135deg, var(--cp-emerald), #059669); }
+    .cp-btn.cp-success.cp-dual::before { background: linear-gradient(135deg, var(--cp-emerald), #059669, var(--cp-emerald)); }
+
+    .cp-btn.cp-loading { pointer-events: none; opacity: 0.8; }
+    .cp-btn.cp-loading .cp-btn-text { display: none; }
+    .cp-btn.cp-loading::after { content: ''; display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cp-spin 0.7s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cp-btn, .cp-btn::before, .cp-btn::after, .cp-btn .badge, .cp-btn .cp-spinner { animation: none !important; transition: none !important; }
+      .cp-btn.cp-dual::before, .cp-btn.cp-gradient { animation: none !important; }
+      .cp-btn.cp-glitch::before, .cp-btn.cp-glitch::after { display: none; }
+    }
+
+    /* Icon SVG */
+    .icon { width: 1.125rem; height: 1.125rem; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Code block */
+    code { background: var(--cp-surface-elevated); color: var(--cp-cyan); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-family: ui-monospace, monospace; font-size: 0.875em; }
+    pre { background: var(--cp-surface-elevated); border: 1px solid var(--cp-border-dim); border-radius: 0.75rem; padding: 1rem; overflow-x: auto; margin: 1rem 0; }
+    pre code { background: transparent; padding: 0; color: var(--cp-text-dim); }
+
+    /* Footer */
+    .footer { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--cp-border-dim); text-align: center; color: var(--cp-text-muted); font-size: 0.875rem; }
+    .footer a { color: var(--cp-cyan); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Live Navbar Preview */
+    .navbar-preview { background: var(--cp-surface); border: 1px solid var(--cp-border-dim); border-radius: 1rem; padding: 1rem; margin-bottom: 2rem; }
+    .navbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .navbar-brand { font-weight: 900; font-size: 1.25rem; background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .navbar-nav { display: flex; gap: 0.5rem; }
+    .nav-btn { padding: 0.5rem 1rem; font-size: 0.75rem; font-weight: 700; border-radius: 9999px; border: 1px solid var(--cp-border-dim); background: transparent; color: var(--cp-text-dim); cursor: pointer; transition: all 0.2s; }
+    .nav-btn:hover { border-color: var(--cp-cyan); color: var(--cp-cyan); }
+    .nav-btn.active { border-color: var(--cp-cyan); color: white; background: var(--cp-cyan); }
+    .navbar-actions { display: flex; gap: 0.5rem; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Live Navbar Preview -->
+    <div class="navbar-preview">
+      <div class="navbar-inner">
+        <div class="navbar-brand">Playbeat Digital</div>
+        <nav class="navbar-nav" aria-label="Storefront navigation">
+          <button class="nav-btn active" aria-current="page">Digital Store</button>
+          <button class="nav-btn">Business Services</button>
+          <button class="nav-btn">Live TV <span style="width:6px;height:6px;background:#f43f5e;border-radius:50%;display:inline-block;margin-left:4px;"></span></button>
+          <button class="nav-btn">AI Chat</button>
+        </nav>
+        <div class="navbar-actions">
+          <button class="cp-btn cp-glass sm"><svg class="icon" viewBox="0 0 24 24"><path d="M21 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Sign In</button>
+          <button class="cp-btn cp-dual sm"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Cart <span class="badge">3</span></button>
+          <button class="cp-btn cp-fill sm">Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <h1>Playbeat Premium Button Kit</h1>
+    <p class="subtitle">46 cyberpunk variants — cyber, dual, fill, glass, glitch, gradient, slide, neon, outline, particle + danger/success/loading/icon states</p>
+
+    <!-- Section 1: Core Variants -->
+    <section class="section">
+      <h2 class="section-title">Core Variants (10)</h2>
+      <div class="btn-grid">
+        <div class="btn-card">
+          <h3>CYBER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-cyber">Cyber Button</button>
+            <button class="cp-btn cp-cyber sm">Small</button>
+            <button class="cp-btn cp-cyber lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>DUAL</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-dual">Dual Gradient</button>
+            <button class="cp-btn cp-dual sm">Small</button>
+            <button class="cp-btn cp-dual lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>FILL</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-fill">Solid Gradient</button>
+            <button class="cp-btn cp-fill sm">Small</button>
+            <button class="cp-btn cp-fill lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>GLASS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-glass">Glassmorphism</button>
+            <button class="cp-btn cp-glass sm">Small</button>
+            <button class="cp-btn cp-glass lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>GLITCH</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-glitch" data-text="Glitch Effect">Glitch Effect</button>
+            <button class="cp-btn cp-glitch sm" data-text="Small">Small</button>
+            <button class="cp-btn cp-glitch lg" data-text="Large">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>GRADIENT</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-gradient">Flowing Gradient</button>
+            <button class="cp-btn cp-gradient sm">Small</button>
+            <button class="cp-btn cp-gradient lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>SLIDE</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-slide">Slide In</button>
+            <button class="cp-btn cp-slide sm">Small</button>
+            <button class="cp-btn cp-slide lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>NEON</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-neon">Cyan Neon</button>
+            <button class="cp-btn cp-neon cp-magenta">Magenta</button>
+            <button class="cp-btn cp-neon cp-gold">Gold</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>OUTLINE</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-outline">Outline</button>
+            <button class="cp-btn cp-outline sm">Small</button>
+            <button class="cp-btn cp-outline lg">Large</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>PARTICLE</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-particle">Particle Burst</button>
+            <button class="cp-btn cp-particle sm">Small</button>
+            <button class="cp-btn cp-particle lg">Large</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Danger State -->
+    <section class="section">
+      <h2 class="section-title">Danger State (Rose Red)</h2>
+      <div class="btn-grid">
+        <div class="btn-card">
+          <h3>CYBER + DANGER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-cyber cp-danger">Delete Account</button>
+            <button class="cp-btn cp-cyber cp-danger sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>GLASS + DANGER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-glass cp-danger">Remove Item</button>
+            <button class="cp-btn cp-glass cp-danger sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>OUTLINE + DANGER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-outline cp-danger">Cancel</button>
+            <button class="cp-btn cp-outline cp-danger sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>NEON + DANGER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-neon cp-danger">Danger Zone</button>
+            <button class="cp-btn cp-neon cp-danger sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>FILL + DANGER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-fill cp-danger">Confirm Delete</button>
+            <button class="cp-btn cp-fill cp-danger sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>DUAL + DANGER</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-dual cp-danger">Permanent</button>
+            <button class="cp-btn cp-dual cp-danger sm">Small</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Success State -->
+    <section class="section">
+      <h2 class="section-title">Success State (Emerald Green)</h2>
+      <div class="btn-grid">
+        <div class="btn-card">
+          <h3>CYBER + SUCCESS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-cyber cp-success">Saved</button>
+            <button class="cp-btn cp-cyber cp-success sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>GLASS + SUCCESS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-glass cp-success">Verified</button>
+            <button class="cp-btn cp-glass cp-success sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>OUTLINE + SUCCESS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-outline cp-success">Confirmed</button>
+            <button class="cp-btn cp-outline cp-success sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>NEON + SUCCESS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-neon cp-success">Active</button>
+            <button class="cp-btn cp-neon cp-success sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>FILL + SUCCESS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-fill cp-success">Completed</button>
+            <button class="cp-btn cp-fill cp-success sm">Small</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>DUAL + SUCCESS</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-dual cp-success">Approved</button>
+            <button class="cp-btn cp-dual cp-success sm">Small</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Icon Buttons -->
+    <section class="section">
+      <h2 class="section-title">Icon Buttons & Badges</h2>
+      <div class="btn-grid">
+        <div class="btn-card">
+          <h3>Icon Only (Glass)</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-glass cp-icon" aria-label="Cart"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="badge">3</span></button>
+            <button class="cp-btn cp-glass cp-icon sm" aria-label="Heart"><svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="cp-btn cp-glass cp-icon lg" aria-label="User"><svg class="icon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>Icon + Text</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-dual"><svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Buy Now <span class="price">$9.99</span></button>
+            <button class="cp-btn cp-fill"><svg class="icon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Add to Cart</button>
+            <button class="cp-btn cp-cyber"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Checkout</button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>Loading State</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-fill cp-loading"><span class="cp-btn-text">Processing...</span></button>
+            <button class="cp-btn cp-cyber cp-loading sm"><span class="cp-btn-text">Loading</span></button>
+            <button class="cp-btn cp-dual cp-loading lg"><span class="cp-btn-text">Please Wait</span></button>
+          </div>
+        </div>
+        <div class="btn-card">
+          <h3>Success State</h3>
+          <div class="btn-preview">
+            <button class="cp-btn cp-success"><svg class="icon cp-success-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Added to Cart</button>
+            <button class="cp-btn cp-success sm"><svg class="icon cp-success-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Saved</button>
+            <button class="cp-btn cp-success lg"><svg class="icon cp-success-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Order Confirmed</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Usage Code -->
+    <section class="section">
+      <h2 class="section-title">Usage in React</h2>
+      <pre><code>// Import once at app level
+import './styles/playbeat-buttons.css';
+import { PbIcon } from './components/PbIconSprite';
+
+// Core variants
+<button className="cp-btn cp-cyber"><PbIcon id="i-bolt" /> Cyber</button>
+<button className="cp-btn cp-dual"><PbIcon id="i-bolt" /> Dual</button>
+<button className="cp-btn cp-fill"><PbIcon id="i-cart" /> Fill</button>
+<button className="cp-btn cp-glass"><PbIcon id="i-lock" /> Glass</button>
+<button className="cp-btn cp-glitch" data-text="Glitch"><PbIcon id="i-zap" /> Glitch</button>
+<button className="cp-btn cp-gradient"><PbIcon id="i-sparkles" /> Gradient</button>
+<button className="cp-btn cp-slide"><PbIcon id="i-arrow-right" /> Slide</button>
+<button className="cp-btn cp-neon"><PbIcon id="i-zap" /> Neon</button>
+<button className="cp-btn cp-outline"><PbIcon id="i-shield" /> Outline</button>
+<button className="cp-btn cp-particle"><PbIcon id="i-bolt" /> Particle</button>
+
+// With modifiers
+<button className="cp-btn cp-cyber cp-danger"><PbIcon id="i-trash" /> Delete</button>
+<button className="cp-btn cp-fill cp-success"><PbIcon id="i-check" /> Success</button>
+<button className="cp-btn cp-fill cp-loading">Loading...</button>
+
+// Icon buttons with badges
+<button className="cp-btn cp-icon cp-glass" aria-label="Cart">
+  <PbIcon id="i-cart" /><span className="badge">3</span>
+</button>
+
+// With price tag
+<button className="cp-btn cp-dual">
+  <PbIcon id="i-bolt" /> Buy Now <span className="price">$9.99</span>
+</button></code></pre>
+    </section>
+
+    <footer class="footer">
+      <p>Playbeat Premium Button Kit — 46 Variants</p>
+      <p>Built for <a href="https://playbeat.digital" target="_blank" rel="noopener">playbeat.digital</a> · Cyberpunk aesthetic · Accessible · Zero dependencies</p>
+    </footer>
+  </div>
+
+  <script>
+    // Particle burst effect for cp-particle buttons
+    document.querySelectorAll('.cp-btn.cp-particle').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        if (this.classList.contains('cp-loading') || this.disabled) return;
+        const rect = this.getBoundingClientRect();
+        const canvas = document.createElement('canvas');
+        canvas.className = 'cp-particle-canvas';
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        this.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        const particles = [];
+        const colors = ['#00d4ff', '#ff00ff', '#ffd958', '#10b981'];
+        for (let i = 0; i < 30; i++) {
+          particles.push({
+            x: rect.width / 2, y: rect.height / 2,
+            vx: (Math.random() - 0.5) * 12,
+            vy: (Math.random() - 0.5) * 12,
+            size: Math.random() * 4 + 2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          particles.forEach(p => {
+            if (p.life > 0) {
+              alive = true;
+              p.x += p.vx; p.y += p.vy; p.life -= 0.02; p.size *= 0.98;
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, Math.max(1, p.size), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+          ctx.globalAlpha = 1;
+          if (alive) requestAnimationFrame(animate);
+          else canvas.remove();
+        }
+        animate();
+      });
+    });
+
+    // Nav button active state
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -19,6 +19,22 @@
     {
       "source": "/chat",
       "destination": "/"
+    },
+    {
+      "source": "/signin",
+      "destination": "/"
+    },
+    {
+      "source": "/signup",
+      "destination": "/"
+    },
+    {
+      "source": "/auth",
+      "destination": "/"
+    },
+    {
+      "source": "/profile",
+      "destination": "/"
     }
   ]
 }

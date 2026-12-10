@@ -14,7 +14,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-export type ActiveView = 'digital-store' | 'business-services' | 'live-tv' | 'ai-chat' | 'admin';
+export type ActiveView = 'digital-store' | 'business-services' | 'live-tv' | 'ai-chat' | 'admin' | 'auth' | 'profile';
 
 interface NavbarProps {
   activeView: ActiveView;
@@ -25,6 +25,8 @@ interface NavbarProps {
   cartPopKey: number;
   onOpenCart: () => void;
   onShowToast: (msg: string) => void;
+  onAuthClick?: () => void;
+  onProfileClick?: () => void;
 }
 
 export function Navbar({
@@ -36,6 +38,8 @@ export function Navbar({
   cartPopKey,
   onOpenCart,
   onShowToast,
+  onAuthClick,
+  onProfileClick,
 }: NavbarProps) {
   const { user, openAuthModal, signOutUser } = useAuth();
   const [scrolled, setScrolled] = useState(false);
@@ -166,19 +170,27 @@ export function Navbar({
             {/* Firebase Auth Account Button */}
             {user ? (
               <div className="hidden sm:inline-flex items-center gap-1.5 ob rounded-full pl-2 pr-1.5 h-[32px] bg-[#030a1f99]">
-                {user.photoURL ? (
-                  <img
-                    src={user.photoURL}
-                    alt={userDisplay}
-                    referrerPolicy="no-referrer"
-                    className="w-5 h-5 rounded-full object-cover border border-[#ffd958]"
-                  />
-                ) : (
-                  <UserCheck className="w-3.5 h-3.5 text-[#ffd958]" />
-                )}
-                <span className="text-[11px] font-bold text-[#f2f6ff] max-w-[90px] truncate">
-                  {userDisplay}
-                </span>
+                <button
+                  type="button"
+                  onClick={onProfileClick}
+                  className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity"
+                  aria-label="Open profile"
+                  title="Open Profile"
+                >
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={userDisplay}
+                      referrerPolicy="no-referrer"
+                      className="w-5 h-5 rounded-full object-cover border border-[#ffd958]"
+                    />
+                  ) : (
+                    <UserCheck className="w-3.5 h-3.5 text-[#ffd958]" />
+                  )}
+                  <span className="text-[11px] font-bold text-[#f2f6ff] max-w-[90px] truncate">
+                    {userDisplay}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
@@ -192,11 +204,11 @@ export function Navbar({
             ) : (
               <button
                 type="button"
-                onClick={openAuthModal}
-                className="hidden sm:inline-flex items-center gap-1.5 yb rounded-full px-3.5 h-[32px] text-[11px] font-bold whitespace-nowrap"
+                onClick={onAuthClick || openAuthModal}
+                className="cp-btn cp-glass sm hidden sm:inline-flex items-center gap-1.5 rounded-full h-[32px] text-[11px] font-bold whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sign Up</span>
+                <span>Sign In</span>
               </button>
             )}
 
@@ -281,7 +293,8 @@ export function Navbar({
                   <button
                     type="button"
                     onClick={() => {
-                      openAuthModal();
+                      if (onAuthClick) onAuthClick();
+                      else openAuthModal();
                       setMobileMenuOpen(false);
                     }}
                     className="yb rounded-full h-9 w-full text-xs font-bold inline-flex items-center justify-center gap-1.5"
@@ -291,6 +304,19 @@ export function Navbar({
                   </button>
                 )}
               </div>
+
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onProfileClick) onProfileClick();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="ob rounded-full px-3 py-1.5 text-xs text-[#ffd958] font-bold cursor-pointer border-t border-[#1d4ed855] pt-2.5 w-full text-left"
+                >
+                  My Profile
+                </button>
+              )}
 
               {activeView !== 'admin' && (
                 <form

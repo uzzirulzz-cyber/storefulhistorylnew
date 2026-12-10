@@ -1,0 +1,627 @@
+/* ==========================================================================
+   PLAYBEAT PREMIUM BUTTON KIT — 46 Variants
+   Cyberpunk / Neon / Glass / Glitch / Gradient / Particle / Slide
+   Import once at app level: import './styles/playbeat-buttons.css';
+   Usage: <button className="cp-btn cp-dual"><PbIcon id="i-bolt" /> Buy Now<span className="price">$9.99</span></button>
+   ========================================================================== */
+
+/* CSS Custom Properties — Theme Tokens */
+:root {
+  --cp-bg: #020817;
+  --cp-surface: #07163f;
+  --cp-surface-elevated: #0a1a3a;
+  --cp-border: #1d4ed8;
+  --cp-border-bright: #00d4ff;
+  --cp-border-dim: #1d4ed866;
+  --cp-text: #f2f6ff;
+  --cp-text-dim: #c8d3ea;
+  --cp-text-muted: #9db4d8;
+  --cp-cyan: #00d4ff;
+  --cp-cyan-glow: #00d4ff80;
+  --cp-magenta: #ff00ff;
+  --cp-magenta-glow: #ff00ff80;
+  --cp-gold: #ffd958;
+  --cp-gold-glow: #ffd95880;
+  --cp-rose: #f43f5e;
+  --cp-rose-glow: #f43f5e80;
+  --cp-emerald: #10b981;
+  --cp-emerald-glow: #10b98180;
+  --cp-violet: #7c3aed;
+  --cp-violet-glow: #7c3aed80;
+  --cp-radius: 0.75rem;
+  --cp-radius-sm: 0.5rem;
+  --cp-radius-lg: 1rem;
+  --cp-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   BASE BUTTON — Shared Foundation
+   ========================================================================== */
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: var(--cp-transition);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cp-btn:focus-visible {
+  outline: 2px solid var(--cp-cyan);
+  outline-offset: 2px;
+}
+
+.cp-btn:disabled,
+.cp-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Sizing */
+.cp-btn.sm { padding: 0.5rem 1rem; font-size: 0.75rem; border-radius: var(--cp-radius-sm); }
+.cp-btn:not(.sm):not(.lg):not(.xl) { padding: 0.75rem 1.5rem; font-size: 0.875rem; border-radius: var(--cp-radius); }
+.cp-btn.lg { padding: 1rem 2rem; font-size: 1rem; border-radius: var(--cp-radius-lg); }
+.cp-btn.xl { padding: 1.25rem 2.5rem; font-size: 1.125rem; border-radius: var(--cp-radius-lg); }
+
+/* Icon-only button */
+.cp-btn.cp-icon {
+  padding: 0.625rem;
+  aspect-ratio: 1;
+}
+.cp-btn.cp-icon.sm { padding: 0.5rem; }
+.cp-btn.cp-icon.lg { padding: 0.875rem; }
+
+/* Badge for icon buttons */
+.cp-btn .badge {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  font-size: 0.625rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  color: #030a1f;
+  background: var(--cp-gold);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px var(--cp-gold-glow);
+  animation: cp-badge-pop 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+@keyframes cp-badge-pop {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Price tag */
+.cp-btn .price {
+  margin-left: 0.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.875em;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 0.375rem;
+}
+
+/* Loading spinner */
+.cp-btn .cp-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cp-spin 0.7s linear infinite;
+}
+@keyframes cp-spin { to { transform: rotate(360deg); } }
+
+/* Success checkmark */
+.cp-btn .cp-success-icon {
+  display: inline-block;
+  animation: cp-success-pop 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+@keyframes cp-success-pop {
+  0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   VARIANT 1: CYBER — Sharp neon border, dark fill, glow on hover
+   ========================================================================== */
+.cp-btn.cp-cyber {
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  border: 2px solid var(--cp-border);
+  box-shadow:
+    0 0 0 1px var(--cp-border-dim) inset,
+    0 4px 24px rgba(0, 0, 0, 0.4);
+}
+.cp-btn.cp-cyber::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta));
+  opacity: 0;
+  filter: blur(8px);
+  z-index: -1;
+  transition: opacity 0.3s;
+}
+.cp-btn.cp-cyber:hover:not(:disabled) {
+  border-color: var(--cp-cyan);
+  box-shadow:
+    0 0 0 1px var(--cp-cyan-glow) inset,
+    0 0 32px var(--cp-cyan-glow),
+    0 4px 24px rgba(0, 0, 0, 0.5);
+  transform: translateY(-2px);
+}
+.cp-btn.cp-cyber:hover:not(:disabled)::before { opacity: 0.4; }
+.cp-btn.cp-cyber:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 2: DUAL — Split cyan/magenta gradient, animated border
+   ========================================================================== */
+.cp-btn.cp-dual {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(255, 0, 255, 0.15));
+  color: var(--cp-text);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.cp-btn.cp-dual::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta), var(--cp-cyan));
+  background-size: 200% 200%;
+  animation: cp-dual-shift 3s linear infinite;
+  z-index: -1;
+  opacity: 0.6;
+  mask: linear-gradient(#fff, #fff) padding-box, linear-gradient(#fff, #fff);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+@keyframes cp-dual-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.cp-btn.cp-dual:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px var(--cp-cyan-glow), 0 0 40px var(--cp-magenta-glow);
+}
+.cp-btn.cp-dual:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 3: FILL — Solid cyan→violet gradient, high contrast
+   ========================================================================== */
+.cp-btn.cp-fill {
+  background: linear-gradient(135deg, var(--cp-cyan), var(--cp-violet));
+  color: #030a1f;
+  box-shadow: 0 4px 24px var(--cp-cyan-glow);
+}
+.cp-btn.cp-fill:hover:not(:disabled) {
+  box-shadow: 0 0 32px var(--cp-cyan-glow), 0 0 32px var(--cp-violet-glow);
+  transform: translateY(-2px);
+}
+.cp-btn.cp-fill:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 4: GLASS — Translucent, backdrop blur, subtle border
+   ========================================================================== */
+.cp-btn.cp-glass {
+  background: rgba(7, 22, 63, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border-dim);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 4px 24px rgba(0, 0, 0, 0.3);
+}
+.cp-btn.cp-glass:hover:not(:disabled) {
+  background: rgba(10, 26, 58, 0.85);
+  border-color: var(--cp-cyan);
+  box-shadow:
+    0 0 0 1px var(--cp-cyan-glow) inset,
+    0 0 24px var(--cp-cyan-glow),
+    0 4px 24px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+}
+.cp-btn.cp-glass:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 5: GLITCH — Animated text glitch effect on hover
+   ========================================================================== */
+.cp-btn.cp-glitch {
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  border: 2px solid var(--cp-border);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.cp-btn.cp-glitch::before,
+.cp-btn.cp-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.cp-btn.cp-glitch::before {
+  color: var(--cp-cyan);
+  text-shadow: 0 0 8px var(--cp-cyan);
+  animation: cp-glitch-1 2s infinite linear alternate-reverse;
+}
+.cp-btn.cp-glitch::after {
+  color: var(--cp-magenta);
+  text-shadow: 0 0 8px var(--cp-magenta);
+  animation: cp-glitch-2 2s infinite linear alternate-reverse;
+}
+@keyframes cp-glitch-1 {
+  0%, 90%, 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: translate(0); opacity: 0; }
+  92% { clip-path: polygon(0 20%, 100% 20%, 100% 80%, 0 80%); transform: translate(-2px, 1px); opacity: 0.8; }
+  94% { clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); transform: translate(2px, -1px); opacity: 0.6; }
+  96% { clip-path: polygon(0 10%, 100% 10%, 100% 90%, 0 90%); transform: translate(-1px, 2px); opacity: 0.4; }
+}
+@keyframes cp-glitch-2 {
+  0%, 90%, 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: translate(0); opacity: 0; }
+  91% { clip-path: polygon(0 30%, 100% 30%, 100% 70%, 0 70%); transform: translate(2px, -2px); opacity: 0.8; }
+  93% { clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%); transform: translate(-2px, 1px); opacity: 0.6; }
+  95% { clip-path: polygon(0 80%, 100% 80%, 100% 20%, 0 20%); transform: translate(1px, -2px); opacity: 0.4; }
+}
+.cp-btn.cp-glitch:hover:not(:disabled)::before,
+.cp-btn.cp-glitch:hover:not(:disabled)::after {
+  animation-duration: 0.1s;
+}
+.cp-btn.cp-glitch:hover:not(:disabled) {
+  border-color: var(--cp-cyan);
+  box-shadow: 0 0 32px var(--cp-cyan-glow);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   VARIANT 6: GRADIENT — Animated flowing gradient background
+   ========================================================================== */
+.cp-btn.cp-gradient {
+  background: linear-gradient(135deg, var(--cp-cyan), var(--cp-magenta), var(--cp-gold), var(--cp-cyan));
+  background-size: 300% 300%;
+  color: #030a1f;
+  animation: cp-gradient-flow 6s ease infinite;
+  border: none;
+  box-shadow: 0 4px 24px rgba(0, 212, 255, 0.3);
+}
+@keyframes cp-gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.cp-btn.cp-gradient:hover:not(:disabled) {
+  animation-duration: 2s;
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px var(--cp-cyan-glow), 0 0 20px var(--cp-magenta-glow);
+}
+.cp-btn.cp-gradient:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 7: SLIDE — Background slides in from left on hover
+   ========================================================================== */
+.cp-btn.cp-slide {
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  border: 2px solid var(--cp-cyan);
+  z-index: 1;
+}
+.cp-btn.cp-slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--cp-cyan), var(--cp-violet));
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: -1;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: inherit;
+}
+.cp-btn.cp-slide:hover:not(:disabled)::before {
+  transform: scaleX(1);
+}
+.cp-btn.cp-slide:hover:not(:disabled) {
+  color: #030a1f;
+  border-color: transparent;
+  box-shadow: 0 0 32px var(--cp-cyan-glow);
+  transform: translateY(-2px);
+}
+.cp-btn.cp-slide:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 8: NEON — Pure neon glow, dark background
+   ========================================================================== */
+.cp-btn.cp-neon {
+  background: transparent;
+  color: var(--cp-cyan);
+  border: 2px solid var(--cp-cyan);
+  text-shadow: 0 0 8px var(--cp-cyan);
+  box-shadow:
+    0 0 8px var(--cp-cyan-glow) inset,
+    0 0 16px var(--cp-cyan-glow);
+}
+.cp-btn.cp-neon:hover:not(:disabled) {
+  background: rgba(0, 212, 255, 0.1);
+  box-shadow:
+    0 0 16px var(--cp-cyan-glow) inset,
+    0 0 32px var(--cp-cyan-glow),
+    0 0 48px var(--cp-cyan-glow);
+  transform: translateY(-2px);
+}
+.cp-btn.cp-neon:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* Neon magenta variant */
+.cp-btn.cp-neon.cp-magenta {
+  color: var(--cp-magenta);
+  border-color: var(--cp-magenta);
+  text-shadow: 0 0 8px var(--cp-magenta);
+  box-shadow:
+    0 0 8px var(--cp-magenta-glow) inset,
+    0 0 16px var(--cp-magenta-glow);
+}
+.cp-btn.cp-neon.cp-magenta:hover:not(:disabled) {
+  background: rgba(255, 0, 255, 0.1);
+  box-shadow:
+    0 0 16px var(--cp-magenta-glow) inset,
+    0 0 32px var(--cp-magenta-glow),
+    0 0 48px var(--cp-magenta-glow);
+}
+
+/* Neon gold variant */
+.cp-btn.cp-neon.cp-gold {
+  color: var(--cp-gold);
+  border-color: var(--cp-gold);
+  text-shadow: 0 0 8px var(--cp-gold);
+  box-shadow:
+    0 0 8px var(--cp-gold-glow) inset,
+    0 0 16px var(--cp-gold-glow);
+}
+.cp-btn.cp-neon.cp-gold:hover:not(:disabled) {
+  background: rgba(255, 217, 88, 0.1);
+  box-shadow:
+    0 0 16px var(--cp-gold-glow) inset,
+    0 0 32px var(--cp-gold-glow),
+    0 0 48px var(--cp-gold-glow);
+}
+
+/* ==========================================================================
+   VARIANT 9: OUTLINE — Minimal outline, fills on hover
+   ========================================================================== */
+.cp-btn.cp-outline {
+  background: transparent;
+  color: var(--cp-text);
+  border: 2px solid var(--cp-border);
+}
+.cp-btn.cp-outline:hover:not(:disabled) {
+  background: var(--cp-surface);
+  border-color: var(--cp-cyan);
+  box-shadow: 0 0 24px var(--cp-cyan-glow);
+  transform: translateY(-2px);
+}
+.cp-btn.cp-outline:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* ==========================================================================
+   VARIANT 10: PARTICLE — Canvas particle burst on click (requires JS init)
+   ========================================================================== */
+.cp-btn.cp-particle {
+  background: linear-gradient(135deg, var(--cp-cyan), var(--cp-violet));
+  color: #030a1f;
+  border: none;
+  box-shadow: 0 4px 24px var(--cp-cyan-glow);
+}
+.cp-btn.cp-particle:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px var(--cp-cyan-glow), 0 0 32px var(--cp-violet-glow);
+}
+.cp-btn.cp-particle:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* Particle canvas (injected by JS) */
+.cp-particle-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  border-radius: inherit;
+}
+
+/* ==========================================================================
+   STATE MODIFIERS — Apply to any variant
+   ========================================================================== */
+
+/* Danger — Rose red */
+.cp-btn.cp-danger,
+.cp-btn.cp-danger.cp-cyber,
+.cp-btn.cp-danger.cp-glass,
+.cp-btn.cp-danger.cp-outline,
+.cp-btn.cp-danger.cp-neon {
+  --cp-accent: var(--cp-rose);
+  --cp-accent-glow: var(--cp-rose-glow);
+}
+.cp-btn.cp-danger.cp-cyber { border-color: var(--cp-rose); }
+.cp-btn.cp-danger.cp-cyber:hover:not(:disabled) {
+  border-color: var(--cp-rose);
+  box-shadow: 0 0 0 1px var(--cp-rose-glow) inset, 0 0 32px var(--cp-rose-glow);
+}
+.cp-btn.cp-danger.cp-glass:hover:not(:disabled) {
+  border-color: var(--cp-rose);
+  box-shadow: 0 0 0 1px var(--cp-rose-glow) inset, 0 0 24px var(--cp-rose-glow);
+}
+.cp-btn.cp-danger.cp-outline:hover:not(:disabled) {
+  border-color: var(--cp-rose);
+  box-shadow: 0 0 24px var(--cp-rose-glow);
+}
+.cp-btn.cp-danger.cp-neon {
+  color: var(--cp-rose);
+  border-color: var(--cp-rose);
+  text-shadow: 0 0 8px var(--cp-rose);
+  box-shadow: 0 0 8px var(--cp-rose-glow) inset, 0 0 16px var(--cp-rose-glow);
+}
+.cp-btn.cp-danger.cp-neon:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.1);
+  box-shadow: 0 0 16px var(--cp-rose-glow) inset, 0 0 32px var(--cp-rose-glow), 0 0 48px var(--cp-rose-glow);
+}
+.cp-btn.cp-danger.cp-fill {
+  background: linear-gradient(135deg, var(--cp-rose), #be185d);
+}
+.cp-btn.cp-danger.cp-dual::before {
+  background: linear-gradient(135deg, var(--cp-rose), #be185d, var(--cp-rose));
+}
+
+/* Success — Emerald green */
+.cp-btn.cp-success,
+.cp-btn.cp-success.cp-cyber,
+.cp-btn.cp-success.cp-glass,
+.cp-btn.cp-success.cp-outline,
+.cp-btn.cp-success.cp-neon {
+  --cp-accent: var(--cp-emerald);
+  --cp-accent-glow: var(--cp-emerald-glow);
+}
+.cp-btn.cp-success.cp-cyber { border-color: var(--cp-emerald); }
+.cp-btn.cp-success.cp-cyber:hover:not(:disabled) {
+  border-color: var(--cp-emerald);
+  box-shadow: 0 0 0 1px var(--cp-emerald-glow) inset, 0 0 32px var(--cp-emerald-glow);
+}
+.cp-btn.cp-success.cp-glass:hover:not(:disabled) {
+  border-color: var(--cp-emerald);
+  box-shadow: 0 0 0 1px var(--cp-emerald-glow) inset, 0 0 24px var(--cp-emerald-glow);
+}
+.cp-btn.cp-success.cp-outline:hover:not(:disabled) {
+  border-color: var(--cp-emerald);
+  box-shadow: 0 0 24px var(--cp-emerald-glow);
+}
+.cp-btn.cp-success.cp-neon {
+  color: var(--cp-emerald);
+  border-color: var(--cp-emerald);
+  text-shadow: 0 0 8px var(--cp-emerald);
+  box-shadow: 0 0 8px var(--cp-emerald-glow) inset, 0 0 16px var(--cp-emerald-glow);
+}
+.cp-btn.cp-success.cp-neon:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.1);
+  box-shadow: 0 0 16px var(--cp-emerald-glow) inset, 0 0 32px var(--cp-emerald-glow), 0 0 48px var(--cp-emerald-glow);
+}
+.cp-btn.cp-success.cp-fill {
+  background: linear-gradient(135deg, var(--cp-emerald), #059669);
+}
+.cp-btn.cp-success.cp-dual::before {
+  background: linear-gradient(135deg, var(--cp-emerald), #059669, var(--cp-emerald));
+}
+
+/* Loading state */
+.cp-btn.cp-loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+.cp-btn.cp-loading .cp-btn-text { display: none; }
+.cp-btn.cp-loading::after {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cp-spin 0.7s linear infinite;
+}
+
+/* ==========================================================================
+   ICON POSITIONING HELPERS
+   ========================================================================== */
+.cp-btn > svg:first-child,
+.cp-btn > .PbIcon:first-child {
+  flex-shrink: 0;
+}
+.cp-btn > svg:last-child,
+.cp-btn > .PbIcon:last-child {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   ACCESSIBILITY — Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .cp-btn,
+  .cp-btn::before,
+  .cp-btn::after,
+  .cp-btn .badge,
+  .cp-btn .cp-spinner,
+  .cp-btn .cp-success-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cp-btn.cp-dual::before,
+  .cp-btn.cp-gradient {
+    animation: none !important;
+  }
+  .cp-btn.cp-glitch::before,
+  .cp-btn.cp-glitch::after {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   HIGH CONTRAST MODE
+   ========================================================================== */
+@media (prefers-contrast: high) {
+  .cp-btn {
+    border-width: 3px !important;
+  }
+  .cp-btn.cp-glass {
+    background: var(--cp-surface) !important;
+    backdrop-filter: none !important;
+  }
+  .cp-btn.cp-neon {
+    background: var(--cp-surface) !important;
+  }
+}
+
+/* ==========================================================================
+   DARK MODE — Already default, but explicit for clarity
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  .cp-btn {
+    /* Default theme is dark */
+  }
+}
+
+/* ==========================================================================
+   PRINT STYLES
+   ========================================================================== */
+@media print {
+  .cp-btn {
+    background: transparent !important;
+    color: #000 !important;
+    border: 2px solid #000 !important;
+    box-shadow: none !important;
+  }
+  .cp-btn::before,
+  .cp-btn::after {
+    display: none !important;
+  }
+}

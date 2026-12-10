@@ -3,6 +3,10 @@ import { AdminGate } from './components/AdminGate';
 import { AdminPanelView, type AdminTab } from './components/AdminPanelView';
 import { AiChatBoxSection } from './components/AiChatBoxSection';
 import { AuthModal } from './components/AuthModal';
+import { AuthPage } from './components/AuthPage';
+import { UserProfilePage } from './components/UserProfilePage';
+import { PbIconSprite } from './components/PbIconSprite';
+import './styles/playbeat-buttons.css';
 import { BusinessServicesSection } from './components/BusinessServicesSection';
 import { CheckoutDrawer } from './components/CheckoutDrawer';
 import type { WebhookLogEntry } from './components/IntegrationsView';
@@ -54,12 +58,16 @@ function readInitialViewFromLocation(): ActiveView {
   if (pathname === '/live-tv' || pathname === '/livetv' || pathname === '/tv') return 'live-tv';
   if (pathname === '/ai' || pathname === '/chat' || pathname === '/ai-chat') return 'ai-chat';
   if (pathname === '/admin') return 'admin';
+  if (pathname === '/signin' || pathname === '/signup' || pathname === '/auth') return 'auth';
+  if (pathname === '/profile') return 'profile';
 
   // Preserve older bookmarked hash URLs.
   const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
   if (hash === 'services' || hash === 'business-services') return 'business-services';
   if (hash === 'live-tv' || hash === 'livetv' || hash === 'tv') return 'live-tv';
   if (hash === 'admin') return 'admin';
+  if (hash === 'signin' || hash === 'signup' || hash === 'auth') return 'auth';
+  if (hash === 'profile') return 'profile';
   return 'digital-store';
 }
 
@@ -78,6 +86,10 @@ function viewToPath(view: ActiveView): string {
       return '/ai';
     case 'admin':
       return '/admin';
+    case 'auth':
+      return '/signin';
+    case 'profile':
+      return '/profile';
     default:
       return '/';
   }
@@ -387,7 +399,7 @@ export default function App() {
       if (window.location.pathname !== targetPath || window.location.hash) {
         window.history.pushState(null, '', targetPath);
       }
-      if (view === 'admin') {
+      if (view === 'admin' || view === 'auth' || view === 'profile') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         const targetId =
@@ -456,6 +468,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <PbIconSprite />
       <Navbar
         activeView={activeView}
         onSelectView={(v) => handleSelectView(v)}
@@ -465,11 +478,29 @@ export default function App() {
         cartPopKey={cartPopKey}
         onOpenCart={() => setIsCartOpen(true)}
         onShowToast={showToast}
+        onAuthClick={() => handleSelectView('auth')}
+        onProfileClick={() => handleSelectView('profile')}
       />
 
       <div className="flex-1">
+        {/* Auth page — Sign In / Create Account */}
+        {activeView === 'auth' && (
+          <AuthPage
+            onShowToast={showToast}
+            onClose={() => handleSelectView('digital-store')}
+          />
+        )}
+
+        {/* User profile page */}
+        {activeView === 'profile' && (
+          <UserProfilePage
+            onShowToast={showToast}
+            onClose={() => handleSelectView('digital-store')}
+          />
+        )}
+
         {/* Public storefront: all three sections in the requested order. */}
-        {activeView !== 'admin' && (
+        {activeView !== 'admin' && activeView !== 'auth' && activeView !== 'profile' && (
           <>
             <StorefrontView
               digitalProducts={buyerDigitalProducts}

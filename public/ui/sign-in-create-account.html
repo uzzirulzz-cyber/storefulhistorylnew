@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playbeat Digital — Sign In / Create Account</title>
+  <style>
+    /* ==========================================================================
+       PLAYBEAT AUTH PAGES — Standalone CSS (Ice-Ring Card)
+       ========================================================================== */
+    :root {
+      --auth-bg: #020817;
+      --auth-card: #07163f;
+      --auth-card-border: #1d4ed8;
+      --auth-cyan: #00d4ff;
+      --auth-magenta: #ff00ff;
+      --auth-gold: #ffd958;
+      --auth-text: #f2f6ff;
+      --auth-text-dim: #c8d3ea;
+      --auth-text-muted: #9db4d8;
+      --auth-input-bg: #040d29;
+      --auth-input-border: #1d4ed8;
+      --auth-radius: 1rem;
+      --auth-radius-lg: 1.5rem;
+      --auth-rose: #f43f5e;
+      --auth-emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--auth-bg);
+      color: var(--auth-text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: conic-gradient(from 0deg at 50% 50%, #00d4ff33, #ff00ff33, #00d4ff33);
+      animation: bg-rotate 20s linear infinite;
+      opacity: 0.15;
+      z-index: -2;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, #00d4ff11 0%, transparent 70%);
+      z-index: -1;
+    }
+    @keyframes bg-rotate { to { transform: rotate(360deg); } }
+
+    .auth-container { width: 100%; max-width: 420px; position: relative; z-index: 1; }
+
+    /* Ice-Ring Card */
+    .ice-ring-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(7, 22, 63, 0.9), rgba(10, 26, 58, 0.95));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--auth-radius-lg);
+      padding: 2rem;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .ice-ring-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: calc(var(--auth-radius-lg) + 2px);
+      background: conic-gradient(from var(--ang, 0deg) at 50% 50%, var(--auth-cyan) 0deg, var(--auth-magenta) 120deg, var(--auth-gold) 240deg, var(--auth-cyan) 360deg);
+      animation: ice-ring-rotate 8s linear infinite;
+      opacity: 0.6;
+      filter: blur(1px);
+      z-index: -1;
+      mask: linear-gradient(#fff, #fff) content-box, linear-gradient(#fff, #fff);
+      mask-composite: exclude;
+      -webkit-mask-composite: xor;
+    }
+    .ice-ring-card::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: var(--auth-radius);
+      background: radial-gradient(ellipse at center, rgba(0, 212, 255, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    @keyframes ice-ring-rotate { to { --ang: 360deg; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ice-ring-card::before { animation: none; opacity: 0.3; }
+      body::before { animation: none; }
+    }
+
+    /* Header */
+    .auth-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .auth-logo {
+      width: 48px; height: 48px; border-radius: 1rem;
+      background: var(--auth-card); border: 1px solid var(--auth-cyan);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--auth-gold); flex-shrink: 0;
+    }
+    .auth-logo svg { width: 28px; height: 28px; }
+    .auth-title { text-align: left; }
+    .auth-title .label { font-size: 0.625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--auth-gold); margin-bottom: 0.25rem; display: block; }
+    .auth-title h1 { font-size: 1.5rem; font-weight: 900; color: var(--auth-text); line-height: 1.2; }
+
+    /* Mode Switch */
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-radius: 9999px; border: 1px solid var(--auth-card-border);
+      background: var(--auth-input-bg); padding: 4px;
+      margin-bottom: 1.5rem;
+    }
+    .mode-btn {
+      padding: 0.625rem 1rem; font-size: 0.75rem; font-weight: 700;
+      border-radius: 9999px; border: none; background: transparent;
+      color: var(--auth-text-dim); cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .mode-btn:hover { color: var(--auth-text); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--auth-gold), #e6c200);
+      color: #030a1f;
+      box-shadow: 0 0 16px var(--auth-gold);
+    }
+    .mode-btn.signin.active { background: linear-gradient(135deg, var(--auth-cyan), #00b8e6); }
+
+    /* Alerts */
+    .alert { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: var(--auth-radius); font-size: 0.75rem; line-height: 1.5; margin-bottom: 1rem; }
+    .alert-error { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.5); color: #fda4af; }
+    .alert-success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #86efac; }
+    .alert svg { flex-shrink: 0; margin-top: 0.125rem; }
+
+    /* Form */
+    .auth-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.375rem; }
+    .form-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--auth-text-dim); }
+    .input-wrapper { position: relative; }
+    .input-icon {
+      position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%);
+      width: 1.25rem; height: 1.25rem; color: var(--auth-cyan); flex-shrink: 0;
+    }
+    .pb-input {
+      width: 100%; padding: 0.875rem 1rem 0.875rem 3rem;
+      background: var(--auth-input-bg);
+      border: 1px solid var(--auth-input-border);
+      border-radius: var(--auth-radius);
+      color: var(--auth-text);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    .pb-input::placeholder { color: #6b8abf; }
+    .pb-input:hover { border-color: var(--auth-cyan); }
+    .pb-input:focus {
+      border-color: var(--auth-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15), 0 0 24px rgba(0, 212, 255, 0.1);
+    }
+    .pb-input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pb-input.pr-12 { padding-right: 3rem; }
+
+    .toggle-password {
+      position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--auth-text-muted);
+      cursor: pointer; padding: 0.25rem; display: flex;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover { color: var(--auth-cyan); }
+    .toggle-password svg { width: 1.25rem; height: 1.25rem; }
+
+    .password-strength { margin-top: 0.5rem; }
+    .strength-bar { height: 4px; border-radius: 9999px; background: var(--auth-bg); overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 9999px; transition: all 0.3s ease; width: 0%; }
+    .strength-text { font-size: 0.625rem; color: var(--auth-text-muted); margin-top: 0.25rem; }
+
+    .form-hint { font-size: 0.625rem; color: var(--auth-text-muted); margin-top: 0.375rem; }
+
+    /* Submit Button */
+    .btn-submit {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      width: 100%; padding: 0.875rem 1.5rem;
+      font-weight: 700; font-size: 0.875rem;
+      border-radius: var(--auth-radius); border: none;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative; overflow: hidden; white-space: nowrap;
+    }
+    .btn-submit:focus-visible { outline: 2px solid var(--auth-cyan); outline-offset: 2px; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+    .btn-submit.signup { background: linear-gradient(135deg, var(--auth-cyan), #7c3aed); color: #030a1f; box-shadow: 0 4px 24px rgba(0, 212, 255, 0.4); }
+    .btn-submit.signup:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0, 212, 255, 0.5), 0 0 32px rgba(124, 58, 237, 0.5); }
+    .btn-submit.signin { background: var(--auth-cyan); color: #030a1f; box-shadow: 0 4px 24px rgba(0, 212, 255, 0.4); }
+    .btn-submit.signin:hover:not(:disabled) { background: #00e5ff; box-shadow: 0 0 32px rgba(0, 212, 255, 0.5); transform: translateY(-2px); }
+    .btn-submit.forgot { background: linear-gradient(135deg, var(--auth-rose), #be185d); color: white; box-shadow: 0 4px 24px rgba(244, 63, 94, 0.4); }
+    .btn-submit.forgot:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 32px rgba(244, 63, 94, 0.5); }
+    .btn-submit:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+    .btn-submit .spinner { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Email Verification Notice */
+    .verification-notice {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.75rem 1rem; border-radius: var(--auth-radius);
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde047; font-size: 0.75rem; margin-top: 1rem;
+    }
+    .verification-notice .btn-link { font-size: 0.75rem; font-weight: 700; color: var(--auth-cyan); text-decoration: underline; background: none; border: none; cursor: pointer; padding: 0; }
+    .verification-notice .btn-link:hover { color: var(--auth-gold); }
+    .verification-notice .btn-link:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Divider */
+    .divider { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--auth-card-border); }
+    .divider span { font-size: 0.625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--auth-text-muted); }
+
+    /* OAuth Buttons */
+    .oauth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+    .oauth-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.75rem 1rem; font-weight: 700; font-size: 0.75rem;
+      border-radius: var(--auth-radius); border: 1px solid var(--auth-input-border);
+      background: var(--auth-card); color: var(--auth-text);
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .oauth-btn:hover:not(:disabled) { background: rgba(10, 26, 58, 0.85); border-color: var(--auth-cyan); }
+    .oauth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .oauth-btn svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+    .oauth-btn.google { background: white; color: #0f172a; border-color: transparent; }
+    .oauth-btn.google:hover:not(:disabled) { background: #f1f5f9; }
+    .oauth-btn.facebook { background: #1877f2; color: white; border-color: transparent; }
+    .oauth-btn.facebook:hover:not(:disabled) { background: #166fe5; }
+    .oauth-btn.tiktok { background: var(--auth-card); color: var(--auth-text); border-color: rgba(37, 244, 238, 0.5); }
+    .oauth-btn.tiktok:hover:not(:disabled) { background: rgba(11, 42, 138, 0.5); }
+    .oauth-btn.github { background: #0d1633; color: var(--auth-text); border-color: rgba(47, 139, 255, 0.5); }
+    .oauth-btn.github:hover:not(:disabled) { background: #162552; }
+
+    /* Footer */
+    .auth-footer { margin-top: 1.5rem; text-align: center; font-size: 0.625rem; color: var(--auth-text-muted); line-height: 1.6; }
+
+    /* Hidden states */
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .ice-ring-card { padding: 1.5rem; border-radius: var(--auth-radius); }
+      .ice-ring-card::before { border-radius: calc(var(--auth-radius) + 2px); }
+      .ice-ring-card::after { border-radius: calc(var(--auth-radius) - 2px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="ice-ring-card" id="authCard">
+      <!-- Header -->
+      <div class="auth-header">
+        <div class="auth-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="auth-title">
+          <span class="label">Playbeat Digital</span>
+          <h1 id="authTitle">Create Your Account</h1>
+        </div>
+      </div>
+
+      <!-- Mode Switch -->
+      <div class="mode-switch" role="tablist" aria-label="Authentication mode">
+        <button type="button" role="tab" class="mode-btn active" id="tab-signup" aria-selected="true" aria-controls="panel-signup">Sign Up</button>
+        <button type="button" role="tab" class="mode-btn" id="tab-signin" aria-selected="false" aria-controls="panel-signin">Sign In</button>
+      </div>
+
+      <!-- Alert Container -->
+      <div id="alertContainer"></div>
+
+      <!-- Sign Up Panel -->
+      <form class="auth-form" id="panel-signup" role="tabpanel" aria-labelledby="tab-signup">
+        <div class="form-group">
+          <label class="form-label" for="displayName">Display Name</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="displayName" class="pb-input" placeholder="Your display name" autocomplete="name" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" id="email" class="pb-input" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="password" class="pb-input pr-12" placeholder="••••••••" autocomplete="new-password" required>
+            <button type="button" class="toggle-password" aria-label="Show password" data-target="password">
+              <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="password-strength" id="passwordStrength" aria-live="polite">
+            <div class="strength-bar"><div class="strength-fill" id="strengthFill" style="width: 0%;"></div></div>
+            <div class="strength-text" id="strengthText">Enter a password</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="confirmPassword" class="pb-input pr-12" placeholder="••••••••" autocomplete="new-password" required>
+            <button type="button" class="toggle-password" aria-label="Show password" data-target="confirmPassword">
+              <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="form-hint" id="confirmHint"></div>
+        </div>
+
+        <button type="submit" class="btn-submit signup" id="btnSignup">
+          <span class="btn-text">Create Account</span>
+          <svg class="spinner hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+
+      <!-- Sign In Panel -->
+      <form class="auth-form hidden" id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" hidden>
+        <div class="form-group">
+          <label class="form-label" for="emailSignin">Email Address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" id="emailSignin" class="pb-input" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="passwordSignin">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="passwordSignin" class="pb-input pr-12" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="toggle-password" aria-label="Show password" data-target="passwordSignin">
+              <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align: right; margin-top: -0.5rem;">
+          <button type="button" class="btn-link" id="forgotLink" style="font-size: 0.75rem; font-weight: 700; color: var(--auth-cyan); text-decoration: underline; background: none; border: none; cursor: pointer; padding: 0;">Forgot password?</button>
+        </div>
+
+        <button type="submit" class="btn-submit signin" id="btnSignin">
+          <span class="btn-text">Sign In</span>
+          <svg class="spinner hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        </button>
+
+        <!-- Verification Notice (shown when email not verified) -->
+        <div class="verification-notice hidden" id="verificationNotice" role="alert">
+          <span>Email not verified.</span>
+          <button type="button" class="btn-link" id="resendVerification">Resend verification</button>
+        </div>
+      </form>
+
+      <!-- Forgot Password Panel -->
+      <form class="auth-form hidden" id="panel-forgot" role="tabpanel" hidden>
+        <p style="font-size: 0.875rem; color: var(--auth-text-dim); margin-bottom: 1rem; text-align: center;">Enter your email and we'll send a password reset link.</p>
+        <div class="form-group">
+          <label class="form-label" for="emailForgot">Email Address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" id="emailForgot" class="pb-input" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit forgot" id="btnForgot">
+          <span class="btn-text">Send Reset Link</span>
+          <svg class="spinner hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        </button>
+        <div style="text-align: center; margin-top: 1rem;">
+          <button type="button" class="btn-link" id="backToSignin" style="font-size: 0.75rem; font-weight: 700; color: var(--auth-cyan); text-decoration: underline; background: none; border: none; cursor: pointer; padding: 0;">Back to Sign In</button>
+        </div>
+      </form>
+
+      <!-- Divider -->
+      <div class="divider"><span>Or continue with</span></div>
+
+      <!-- OAuth Buttons -->
+      <div class="oauth-grid">
+        <button type="button" class="oauth-btn google" disabled>
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5Z"/></svg>
+          Google
+        </button>
+        <button type="button" class="oauth-btn facebook" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 22v-8.2h2.8l.4-3.3h-3.2V8.4c0-.9.3-1.6 1.6-1.6h1.8V3.9c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.4v2.3H7.2v3.3h2.9V22h3.5Z"/></svg>
+          Facebook
+        </button>
+        <button type="button" class="oauth-btn tiktok" disabled>
+          <svg viewBox="0 0 24 24" fill="#25F4EE"><path d="M14.2 2h3.1c.3 2.3 1.7 3.9 3.9 4.2v3.2a7.4 7.4 0 0 1-3.9-1.2v6.9a6.2 6.2 0 1 1-6.2-6.2c.3 0 .7 0 1 .1v3.3a3 3 0 1 0 2.1 2.9V2Z"/></svg>
+          TikTok
+        </button>
+        <button type="button" class="oauth-btn github" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <p class="auth-footer">Secured by Firebase Authentication. Your profile &amp; LIVE TV watchlist sync privately to your account.</p>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let currentMode = 'signup'; // 'signup', 'signin', 'forgot'
+    let isLoading = false;
+
+    // Elements
+    const panels = {
+      signup: document.getElementById('panel-signup'),
+      signin: document.getElementById('panel-signin'),
+      forgot: document.getElementById('panel-forgot')
+    };
+    const tabs = {
+      signup: document.getElementById('tab-signup'),
+      signin: document.getElementById('tab-signin')
+    };
+    const title = document.getElementById('authTitle');
+    const alertContainer = document.getElementById('alertContainer');
+    const verificationNotice = document.getElementById('verificationNotice');
+    const resendBtn = document.getElementById('resendVerification');
+    const forgotLink = document.getElementById('forgotLink');
+    const backToSignin = document.getElementById('backToSignin');
+
+    // Password strength
+    const passwordInput = document.getElementById('password');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthText = document.getElementById('strengthText');
+    const confirmInput = document.getElementById('confirmPassword');
+    const confirmHint = document.getElementById('confirmHint');
+
+    // Toggle password visibility
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        const eye = btn.querySelector('.icon-eye');
+        const eyeOff = btn.querySelector('.icon-eye-off');
+        if (input.type === 'password') {
+          input.type = 'text';
+          eye.classList.add('hidden');
+          eyeOff.classList.remove('hidden');
+          btn.setAttribute('aria-label', 'Hide password');
+        } else {
+          input.type = 'password';
+          eye.classList.remove('hidden');
+          eyeOff.classList.add('hidden');
+          btn.setAttribute('aria-label', 'Show password');
+        }
+      });
+    });
+
+    // Password strength calculation
+    function calcStrength(pwd) {
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (/[A-Z]/.test(pwd)) score++;
+      if (/[a-z]/.test(pwd)) score++;
+      if (/[0-9]/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+      return Math.min(score, 4);
+    }
+    const strengthLabels = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];
+    const strengthColors = ['#f43f5e', '#f59e0b', '#84cc16', '#22c55e', '#10b981'];
+
+    passwordInput.addEventListener('input', () => {
+      const strength = calcStrength(passwordInput.value);
+      strengthFill.style.width = `${(strength / 4) * 100}%`;
+      strengthFill.style.background = strengthColors[strength] || 'transparent';
+      strengthText.textContent = strengthLabels[strength] || 'Enter a password';
+      strengthText.style.color = strengthColors[strength] || 'var(--auth-text-muted)';
+      // Validate confirm
+      if (confirmInput.value && passwordInput.value !== confirmInput.value) {
+        confirmHint.textContent = 'Passwords do not match';
+        confirmHint.style.color = 'var(--auth-rose)';
+      } else {
+        confirmHint.textContent = '';
+      }
+    });
+
+    confirmInput.addEventListener('input', () => {
+      if (confirmInput.value && passwordInput.value !== confirmInput.value) {
+        confirmHint.textContent = 'Passwords do not match';
+        confirmHint.style.color = 'var(--auth-rose)';
+      } else {
+        confirmHint.textContent = '';
+      }
+    });
+
+    // Switch mode
+    function switchMode(mode) {
+      if (isLoading) return;
+      currentMode = mode;
+      // Update tabs
+      Object.keys(tabs).forEach(key => {
+        const tab = tabs[key];
+        if (key === mode) {
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+        } else {
+          tab.classList.remove('active');
+          tab.setAttribute('aria-selected', 'false');
+        }
+      });
+      // Update panels
+      Object.keys(panels).forEach(key => {
+        const panel = panels[key];
+        if (key === mode) {
+          panel.classList.remove('hidden');
+          panel.removeAttribute('hidden');
+        } else {
+          panel.classList.add('hidden');
+          panel.setAttribute('hidden', '');
+        }
+      });
+      // Update title
+      if (mode === 'signup') title.textContent = 'Create Your Account';
+      else if (mode === 'signin') title.textContent = 'Welcome Back';
+      else title.textContent = 'Reset Password';
+      // Clear alerts
+      alertContainer.innerHTML = '';
+      verificationNotice.classList.add('hidden');
+    }
+
+    tabs.signup.addEventListener('click', () => switchMode('signup'));
+    tabs.signin.addEventListener('click', () => switchMode('signin'));
+    forgotLink.addEventListener('click', () => switchMode('forgot'));
+    backToSignin.addEventListener('click', () => switchMode('signin'));
+
+    // Show alert
+    function showAlert(message, type = 'error') {
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.role = 'alert';
+      alert.innerHTML = `
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          ${type === 'error' ? '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>' : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'}
+        </svg>
+        <span>${message}</span>
+      `;
+      alertContainer.innerHTML = '';
+      alertContainer.appendChild(alert);
+      // Auto dismiss success
+      if (type === 'success') setTimeout(() => alert.remove(), 3000);
+    }
+
+    // Loading state
+    function setLoading(btn, loading) {
+      isLoading = loading;
+      const text = btn.querySelector('.btn-text');
+      const spinner = btn.querySelector('.spinner');
+      if (loading) {
+        btn.disabled = true;
+        text.classList.add('hidden');
+        spinner.classList.remove('hidden');
+      } else {
+        btn.disabled = false;
+        text.classList.remove('hidden');
+        spinner.classList.add('hidden');
+      }
+    }
+
+    // Validate email
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // Simulate auth (demo)
+    async function simulateAuth(action, data) {
+      // Simulate network delay
+      await new Promise(r => setTimeout(r, 1500));
+      // Demo responses
+      if (action === 'signup') {
+        if (data.email === 'demo@playbeat.digital') throw new Error('An account with this email already exists.');
+        return { success: true, user: { email: data.email, displayName: data.displayName, emailVerified: false } };
+      }
+      if (action === 'signin') {
+        if (data.email === 'demo@playbeat.digital' && data.password === 'demo1234') {
+          return { success: true, user: { email: data.email, displayName: 'Demo User', emailVerified: true } };
+        }
+        if (data.email === 'unverified@playbeat.digital') {
+          return { success: false, error: 'Email not verified. A new verification link has been sent.', user: { email: data.email, emailVerified: false } };
+        }
+        throw new Error('Invalid email or password.');
+      }
+      if (action === 'forgot') {
+        return { success: true };
+      }
+      if (action === 'resend') {
+        return { success: true };
+      }
+    }
+
+    // Form submissions
+    panels.signup.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isLoading) return;
+      const displayName = document.getElementById('displayName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirmPassword').value;
+
+      if (displayName.length < 2) return showAlert('Display name must be at least 2 characters.');
+      if (!isValidEmail(email)) return showAlert('Enter a valid email address.');
+      if (password.length < 8) return showAlert('Password must be at least 8 characters.');
+      if (password !== confirm) return showAlert('Passwords do not match.');
+
+      setLoading(document.getElementById('btnSignup'), true);
+      try {
+        const result = await simulateAuth('signup', { displayName, email, password });
+        if (result.success) {
+          showAlert('Account created! Please verify your email, then sign in.', 'success');
+          setTimeout(() => switchMode('signin'), 2500);
+        }
+      } catch (err) {
+        showAlert(err.message);
+      } finally {
+        setLoading(document.getElementById('btnSignup'), false);
+      }
+    });
+
+    panels.signin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isLoading) return;
+      const email = document.getElementById('emailSignin').value.trim();
+      const password = document.getElementById('passwordSignin').value;
+
+      if (!isValidEmail(email)) return showAlert('Enter a valid email address.');
+      if (password.length < 8) return showAlert('Password must be at least 8 characters.');
+
+      setLoading(document.getElementById('btnSignin'), true);
+      try {
+        const result = await simulateAuth('signin', { email, password });
+        if (result.success) {
+          showAlert(`Welcome back, ${result.user.displayName || 'Player'}!`, 'success');
+          verificationNotice.classList.add('hidden');
+        } else {
+          if (result.user && !result.user.emailVerified) {
+            verificationNotice.classList.remove('hidden');
+          }
+          showAlert(result.error);
+        }
+      } catch (err) {
+        showAlert(err.message);
+      } finally {
+        setLoading(document.getElementById('btnSignin'), false);
+      }
+    });
+
+    panels.forgot.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isLoading) return;
+      const email = document.getElementById('emailForgot').value.trim();
+      if (!isValidEmail(email)) return showAlert('Enter a valid email address.');
+
+      setLoading(document.getElementById('btnForgot'), true);
+      try {
+        await simulateAuth('forgot', { email });
+        showAlert('Password reset email sent. Check your inbox.', 'success');
+      } catch (err) {
+        showAlert(err.message);
+      } finally {
+        setLoading(document.getElementById('btnForgot'), false);
+      }
+    });
+
+    resendBtn.addEventListener('click', async () => {
+      if (isLoading) return;
+      setLoading(resendBtn, true);
+      try {
+        await simulateAuth('resend', {});
+        showAlert('Verification email resent.', 'success');
+      } catch (err) {
+        showAlert(err.message);
+      } finally {
+        setLoading(resendBtn, false);
+      }
+    });
+
+    // Focus first input
+    document.getElementById('displayName').focus();
+  </script>
+</body>
+</html>

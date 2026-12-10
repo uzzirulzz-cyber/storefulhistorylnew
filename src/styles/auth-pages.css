@@ -1,0 +1,579 @@
+/* ==========================================================================
+   PLAYBEAT AUTH PAGES — Ice-Ring Card Styles
+   Animated conic gradient border + glassmorphism card
+   Used by AuthPage.tsx and UserProfilePage.tsx
+   ========================================================================== */
+
+/* CSS Custom Properties */
+:root {
+  --auth-bg: #020817;
+  --auth-card: #07163f;
+  --auth-card-border: #1d4ed8;
+  --auth-cyan: #00d4ff;
+  --auth-magenta: #ff00ff;
+  --auth-gold: #ffd958;
+  --auth-text: #f2f6ff;
+  --auth-text-dim: #c8d3ea;
+  --auth-text-muted: #9db4d8;
+  --auth-input-bg: #040d29;
+  --auth-input-border: #1d4ed8;
+  --auth-radius: 1rem;
+  --auth-radius-lg: 1.5rem;
+}
+
+/* ==========================================================================
+   ICE-RING CARD — Animated Conic Gradient Border
+   ========================================================================== */
+.ice-ring-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(7, 22, 63, 0.9), rgba(10, 26, 58, 0.95));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--auth-radius-lg);
+  padding: 1.5rem;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Animated conic gradient ring */
+.ice-ring-card::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: calc(var(--auth-radius-lg) + 2px);
+  background: conic-gradient(from var(--ang, 0deg) at 50% 50%,
+    var(--auth-cyan) 0deg,
+    var(--auth-magenta) 120deg,
+    var(--auth-gold) 240deg,
+    var(--auth-cyan) 360deg);
+  animation: ice-ring-rotate 8s linear infinite;
+  opacity: 0.6;
+  filter: blur(1px);
+  z-index: -1;
+  mask:
+    linear-gradient(#fff, #fff) content-box,
+    linear-gradient(#fff, #fff);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+
+@keyframes ice-ring-rotate {
+  to { --ang: 360deg; }
+}
+
+/* Inner subtle glow */
+.ice-ring-card::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: var(--auth-radius);
+  background: radial-gradient(ellipse at center,
+    rgba(0, 212, 255, 0.08) 0%,
+    transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ice-ring-card::before {
+    animation: none;
+    opacity: 0.3;
+  }
+}
+
+/* ==========================================================================
+   FORM INPUTS — Dark cyberpunk style
+   ========================================================================== */
+.pb-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--auth-input-bg);
+  border: 1px solid var(--auth-input-border);
+  border-radius: var(--auth-radius);
+  color: var(--auth-text);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.pb-input::placeholder {
+  color: #6b8abf;
+}
+
+.pb-input:hover {
+  border-color: var(--auth-cyan);
+}
+
+.pb-input:focus {
+  border-color: var(--auth-cyan);
+  box-shadow:
+    0 0 0 3px rgba(0, 212, 255, 0.15),
+    0 0 24px rgba(0, 212, 255, 0.1);
+}
+
+.pb-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Input with icon */
+.relative .pb-input.pl-10 {
+  padding-left: 2.75rem;
+}
+.relative .pb-input.pr-12 {
+  padding-right: 3rem;
+}
+
+/* ==========================================================================
+   BUTTON BASE — Used within auth pages
+   ========================================================================== */
+.auth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: var(--auth-radius);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.auth-btn:focus-visible {
+  outline: 2px solid var(--auth-cyan);
+  outline-offset: 2px;
+}
+
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Primary — Cyan to Violet gradient */
+.auth-btn-primary {
+  background: linear-gradient(135deg, var(--auth-cyan), #7c3aed);
+  color: #030a1f;
+  box-shadow: 0 4px 24px rgba(0, 212, 255, 0.4);
+}
+.auth-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px rgba(0, 212, 255, 0.5), 0 0 32px rgba(124, 58, 237, 0.5);
+}
+.auth-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Secondary — Glass style */
+.auth-btn-secondary {
+  background: rgba(7, 22, 63, 0.7);
+  backdrop-filter: blur(12px);
+  color: var(--auth-text);
+  border: 1px solid var(--auth-input-border);
+}
+.auth-btn-secondary:hover:not(:disabled) {
+  background: rgba(10, 26, 58, 0.85);
+  border-color: var(--auth-cyan);
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.2);
+}
+
+/* Danger — Rose red */
+.auth-btn-danger {
+  background: linear-gradient(135deg, var(--auth-rose, #f43f5e), #be185d);
+  color: white;
+  box-shadow: 0 4px 24px rgba(244, 63, 94, 0.4);
+}
+.auth-btn-danger:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px rgba(244, 63, 94, 0.5);
+}
+
+/* Ghost — Minimal */
+.auth-btn-ghost {
+  background: transparent;
+  color: var(--auth-text-dim);
+  border: 1px solid transparent;
+}
+.auth-btn-ghost:hover:not(:disabled) {
+  color: var(--auth-text);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--auth-input-border);
+}
+
+/* ==========================================================================
+   TOGGLE SWITCH — For notifications preferences
+   ========================================================================== */
+.auth-toggle {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--auth-input-border);
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.auth-toggle:focus-visible {
+  outline: 2px solid var(--auth-cyan);
+  outline-offset: 2px;
+}
+.auth-toggle[aria-checked="true"] {
+  background: var(--auth-cyan);
+}
+.auth-toggle::after {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.auth-toggle[aria-checked="true"]::after {
+  transform: translateX(1.25rem);
+  box-shadow: 0 0 12px var(--auth-cyan);
+}
+
+/* ==========================================================================
+   TAB NAVIGATION — Profile page tabs
+   ========================================================================== */
+.auth-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--auth-card-border);
+  padding-bottom: 0.25rem;
+  overflow-x: auto;
+}
+.auth-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--auth-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--auth-radius) var(--auth-radius) 0 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.auth-tab:hover {
+  color: var(--auth-text);
+  background: rgba(7, 22, 63, 0.5);
+}
+.auth-tab[aria-current="page"] {
+  color: var(--auth-gold);
+  border-bottom: 2px solid var(--auth-gold);
+  background: rgba(7, 22, 63, 0.5);
+}
+
+/* ==========================================================================
+   ALERT / STATUS MESSAGES
+   ========================================================================== */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--auth-radius);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.auth-alert-error {
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+}
+.auth-alert-error svg { color: #f43f5e; }
+
+.auth-alert-success {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #86efac;
+}
+.auth-alert-success svg { color: #10b981; }
+
+.auth-alert-warning {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde047;
+}
+.auth-alert-warning svg { color: #f59e0b; }
+
+.auth-alert-info {
+  background: rgba(0, 212, 255, 0.15);
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  color: #67e8f9;
+}
+.auth-alert-info svg { color: #00d4ff; }
+
+/* ==========================================================================
+   AVATAR UPLOAD — Profile page
+   ========================================================================== */
+.auth-avatar-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+.auth-avatar {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--auth-gold);
+}
+.auth-avatar-placeholder {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--auth-card);
+  border: 2px solid var(--auth-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--auth-gold);
+}
+.auth-avatar-upload {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--auth-cyan);
+  color: #030a1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid var(--auth-bg);
+}
+.auth-avatar-upload:hover {
+  background: #00e5ff;
+  transform: scale(1.1);
+}
+.auth-avatar-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   PASSWORD STRENGTH INDICATOR
+   ========================================================================== */
+.auth-strength-bar {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--auth-bg);
+  overflow: hidden;
+}
+.auth-strength-bar > div {
+  height: 100%;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+}
+
+/* ==========================================================================
+   DIVIDER
+   ========================================================================== */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--auth-card-border);
+}
+.auth-divider span {
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--auth-text-muted);
+}
+
+/* ==========================================================================
+   OAUTH BUTTONS
+   ========================================================================== */
+.auth-oauth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  border-radius: var(--auth-radius);
+  border: 1px solid var(--auth-input-border);
+  background: var(--auth-card);
+  color: var(--auth-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.auth-oauth-btn:hover:not(:disabled) {
+  background: rgba(10, 26, 58, 0.85);
+  border-color: var(--auth-cyan);
+}
+.auth-oauth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Brand-specific OAuth */
+.auth-oauth-btn.google {
+  background: white;
+  color: #0f172a;
+  border-color: transparent;
+}
+.auth-oauth-btn.google:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.auth-oauth-btn.facebook {
+  background: #1877f2;
+  color: white;
+  border-color: transparent;
+}
+.auth-oauth-btn.facebook:hover:not(:disabled) {
+  background: #166fe5;
+}
+.auth-oauth-btn.tiktok {
+  background: var(--auth-card);
+  color: var(--auth-text);
+  border-color: rgba(37, 244, 238, 0.5);
+}
+.auth-oauth-btn.tiktok:hover:not(:disabled) {
+  background: rgba(11, 42, 138, 0.5);
+}
+.auth-oauth-btn.github {
+  background: #0d1633;
+  color: var(--auth-text);
+  border-color: rgba(47, 139, 255, 0.5);
+}
+.auth-oauth-btn.github:hover:not(:disabled) {
+  background: #162552;
+}
+
+/* ==========================================================================
+   SPINNER
+   ========================================================================== */
+.auth-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 0.7s linear infinite;
+}
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   SCROLLBAR — For modal content
+   ========================================================================== */
+.ice-ring-card::-webkit-scrollbar {
+  width: 6px;
+}
+.ice-ring-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ice-ring-card::-webkit-scrollbar-thumb {
+  background: var(--auth-card-border);
+  border-radius: 3px;
+}
+.ice-ring-card::-webkit-scrollbar-thumb:hover {
+  background: var(--auth-cyan);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 480px) {
+  .ice-ring-card {
+    padding: 1.25rem;
+    border-radius: var(--auth-radius);
+  }
+  .ice-ring-card::before {
+    border-radius: calc(var(--auth-radius) + 2px);
+  }
+  .ice-ring-card::after {
+    border-radius: calc(var(--auth-radius) - 2px);
+  }
+  .auth-btn {
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+  }
+  .auth-oauth-btn {
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* ==========================================================================
+   HIGH CONTRAST MODE
+   ========================================================================== */
+@media (prefers-contrast: high) {
+  .ice-ring-card {
+    background: var(--auth-card);
+    border: 2px solid var(--auth-text);
+  }
+  .ice-ring-card::before {
+    display: none;
+  }
+  .pb-input {
+    border-width: 2px;
+  }
+  .auth-btn {
+    border: 2px solid currentColor;
+  }
+  .auth-oauth-btn {
+    border-width: 2px;
+  }
+}
+
+/* ==========================================================================
+   PRINT
+   ========================================================================== */
+@media print {
+  .ice-ring-card {
+    background: white !important;
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+  .ice-ring-card::before,
+  .ice-ring-card::after {
+    display: none !important;
+  }
+  .pb-input {
+    background: white !important;
+    border: 1px solid #000 !important;
+    color: #000 !important;
+  }
+  .auth-btn,
+  .auth-oauth-btn {
+    background: transparent !important;
+    color: #000 !important;
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+}
